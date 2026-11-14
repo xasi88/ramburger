@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/base.css?v=ebf86283">
-  <link rel="stylesheet" href="z.css?v=ebf86283">
+  <link rel="stylesheet" href="../css/base.css?v=c1a4fbd7">
+  <link rel="stylesheet" href="z.css?v=c1a4fbd7">
 </head>
 <body class="z">
   <!-- Страница проверки заказа: ссылка на неё стоит в конце заказа в WhatsApp (js/zakaz.js). Статистики здесь нет. -->
@@ -21,6 +21,10 @@
     <div class="z-mark" id="zMark" aria-hidden="true"></div>
     <h1 class="z-title" id="zTitle">Проверяю заказ…</h1>
     <p class="z-note" id="zNote"></p>
+    <div class="z-ask" id="zAsk" hidden>
+      <button class="btn btn-main btn-wide" type="button" id="zYes">Да, такой же</button>
+      <button class="btn btn-soft btn-wide" type="button" id="zNo">Нет, другой</button>
+    </div>
     <p class="z-total" id="zTotal" hidden></p>
     <div class="z-order" id="zOrder" hidden>
       <span class="z-label">Заказ по ценам меню</span>
@@ -28,13 +32,14 @@
       <button class="btn btn-main btn-wide" type="button" id="zCopy">Скопировать заказ</button>
       <p class="z-hint" id="zHint"></p>
     </div>
+    <button class="z-back" type="button" id="zBack" hidden>Назад к вопросу</button>
     <a class="btn btn-soft btn-wide" href="../">Открыть меню</a>
     <noscript><p class="z-note">Для проверки заказа включите JavaScript.</p></noscript>
   </main>
 
-  <script src="../data/menu.js?v=ebf86283"></script>
-  <script src="../data/zapas.js?v=ebf86283"></script>
-  <script src="../js/live.js?v=ebf86283"></script>
-  <script src="z.js?v=ebf86283"></script>
+  <script src="../data/menu.js?v=c1a4fbd7"></script>
+  <script src="../data/zapas.js?v=c1a4fbd7"></script>
+  <script src="../js/live.js?v=c1a4fbd7"></script>
+  <script src="z.js?v=c1a4fbd7"></script>
 </body>
 </html>
