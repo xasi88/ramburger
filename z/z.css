@@ -1,30 +1,34 @@
-/* Страница проверки заказа (z/index.html). Цвета и шрифты только из переменных css/base.css. */
+/* Чек заказа (z/index.html). Цвета и шрифты только из переменных css/base.css. */
 .z-main { width: min(100%, 520px); margin: 0 auto; padding: 20px 16px calc(28px + var(--safe-b)); display: grid; gap: 14px; justify-items: center; text-align: center; }
 .z-brand { display: grid; gap: 2px; }
 .z-brand b { font: 800 22px/1.1 var(--head); color: var(--red); }
 .z-brand span { font: 700 13px/1.2 var(--body); color: var(--tobacco); }
 
-/* Круг с галочкой или крестиком: зелёный, красный, серый (ждём или нет заказа) */
+/* Круг: чека нет (ссылка испорчена, заказа нет) */
 .z-mark { width: 112px; height: 112px; margin-top: 6px; display: grid; place-items: center; border-radius: 50%; background: var(--tobacco); color: #fff; box-shadow: var(--shadow); }
+.z-mark[hidden] { display: none; }
 .z-mark svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.z-mark.ok { background: var(--wa); animation: z-pop 0.5s var(--spring) both; }
-.z-mark.bad { background: var(--red); animation: z-pop 0.5s var(--spring) both; }
-@keyframes z-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .z-mark.ok, .z-mark.bad { animation: none; } }
+.z-mark.bad { background: var(--red); }
 
 .z-title { font: 800 26px/1.15 var(--head); }
 .z-note { max-width: 36ch; font: 600 15.5px/1.45 var(--body); color: var(--tobacco); }
-.z-total { padding: 12px 20px; border-radius: 16px; background: var(--cream); box-shadow: var(--shadow); font: 800 30px/1.1 var(--head); }
+/* Предупреждение над чеком: цена изменилась, блюда нет в меню */
+.z-warn { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--red); font: 700 15px/1.4 var(--body); color: var(--red); text-align: left; }
+
+/* Чек: строки блюд, суммы, итог */
+.z-chek { width: 100%; display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: var(--cream); box-shadow: var(--shadow); text-align: left; }
+.z-chek[hidden] { display: none; }
+.z-rows, .z-sums { margin: 0; padding: 0; list-style: none; display: grid; }
+.z-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px dashed var(--tobacco); }
+.z-name { grid-column: 1 / -1; font: 700 16px/1.3 var(--body); color: var(--coal); overflow-wrap: anywhere; }
+.z-calc { font: 600 15px/1.3 var(--body); color: var(--tobacco); }
+.z-sum { font: 800 16px/1.3 var(--body); color: var(--coal); white-space: nowrap; }
+.z-sums { gap: 6px; }
+.z-row2 { display: flex; justify-content: space-between; gap: 12px; font: 600 15px/1.3 var(--body); color: var(--tobacco); }
+.z-row2 b { font-weight: 700; color: var(--coal); white-space: nowrap; }
+.z-total { padding-top: 12px; border-top: 2px solid var(--coal); font: 800 34px/1.1 var(--head); color: var(--coal); text-align: right; }
 .z-total small { display: block; margin-bottom: 4px; font: 700 13px/1.2 var(--body); color: var(--tobacco); }
-
-/* Вопрос об итоге в сообщении: две большие кнопки под палец */
-.z-ask { width: 100%; display: grid; gap: 12px; }
-.z-ask .btn { min-height: 60px; font-size: 18px; }
-.z-back { min-height: 44px; padding: 0 12px; border: 0; background: none; font: 600 14px/1 var(--body); color: var(--tobacco); text-decoration: underline; text-underline-offset: 3px; }
-
-.z-order { width: 100%; display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--cream); box-shadow: var(--shadow); text-align: left; }
-.z-label { font: 700 13px/1.2 var(--body); color: var(--tobacco); }
-.z-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 15px/1.5 var(--body); color: var(--coal); }
-.z-order .btn { min-height: 54px; font-size: 16px; }
-.z-hint { font: 600 13px/1.4 var(--body); color: var(--tobacco); text-align: center; }
+.z-way { font: 700 15px/1.3 var(--body); color: var(--coal); }
+.z-hint { font: 600 13px/1.4 var(--body); color: var(--tobacco); }
+.z-chek .btn { min-height: 52px; font-size: 16px; }
 .z-main > .btn { min-height: 48px; }

@@ -153,7 +153,7 @@ window.OrderView = (function () {
   const zakaz = () => ({ items: cart.lines().map((l) => [l.key, l.qty]), mode: state.mode, place: placeOf() ? state.place : "" });
   function message(short) {
     const z = zakaz(), x = { addr: state.addr.trim(), time: state.time.trim(), pay: state.pay, note: state.note.trim() };
-    return `${window.Zakaz.text(z, x, short)}\n\nПроверка заказа: ${window.Zakaz.url(z)}`;
+    return `${window.Zakaz.text(z, x, short)}\n\nЧек заказа (кафе готовит по нему): ${window.Zakaz.url(z)}`;
   }
 
   // Ссылка длиннее LONG знаков: заказ уходит коротким видом. Длинную ссылку телефон может обрезать.

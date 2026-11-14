@@ -48,6 +48,19 @@ window.Zakaz = (function () {
     return out.join("\n");
   }
 
+  // Чек заказа для страницы z/ (2026-11-14, 1.11.0): те же числа, что в корзине гостя и в тексте заказа.
+  // rows: блюдо, цена, количество, сумма строки. sums: строки под блюдами [название, значение]. way: получение.
+  function chek(z) {
+    const s = sums(z), sm = s.sm, open = s.deliv && s.fee === null;
+    const rows = s.lines.map(({ info, qty }) => ({ name: info.name, price: info.price, qty, sum: info.price * qty }));
+    const list = [["Блюда", cart.rub(sm.sum)]];
+    if (sm.discount > 0) list.push([`Скидка на заказ ${sm.bonus.percent}%`, `−${cart.rub(sm.discount)}`]);
+    if (sm.promoCut > 0) list.push([`Скидка по акции ${sm.promoPercent}%`, `−${cart.rub(sm.promoCut)}`]);
+    if (s.deliv) list.push(["Доставка", feeOf(s.fee)]);
+    const way = s.deliv ? `Доставка${s.place ? `, ${s.place.name}` : ""}` : "Гость заберёт сам";
+    return { rows, sums: list, total: s.total, totalName: open ? "К оплате без доставки" : "К оплате", way, missing: s.missing };
+  }
+
   // Заказ в хвост адреса и обратно. Знаки только буквы, цифры, дефис и точка: звёздочки и подчёркивания
   // WhatsApp читает как жирный и курсив. В конце 5 знаков сверки (Live.kod): ссылка обрезана или испорчена, мы это видим.
   const pack64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, ".").replace(/=+$/, "");
@@ -76,5 +89,5 @@ window.Zakaz = (function () {
   const base = typeof location !== "undefined" && location.href ? new URL("z/", location.href.split("#")[0]).href : "z/";
   const url = (z) => base + "#" + pack(z);
 
-  return { sums, text, pack, unpack, url, feeOf };
+  return { sums, text, chek, pack, unpack, url, feeOf };
 })();

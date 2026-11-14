@@ -3,43 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Проверка заказа · Рамбургер</title>
-  <meta name="description" content="Проверка заказа из меню кафе «Рамбургер» по ценам меню.">
+  <title>Чек заказа · Рамбургер</title>
+  <meta name="description" content="Чек заказа из меню кафе «Рамбургер» по ценам меню.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#EFB017">
   <link rel="icon" href="../img/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/base.css?v=c1a4fbd7">
-  <link rel="stylesheet" href="z.css?v=c1a4fbd7">
+  <link rel="stylesheet" href="../css/base.css?v=700ce8d8">
+  <link rel="stylesheet" href="z.css?v=700ce8d8">
 </head>
 <body class="z">
-  <!-- Страница проверки заказа: ссылка на неё стоит в конце заказа в WhatsApp (js/zakaz.js). Статистики здесь нет. -->
+  <!-- Чек заказа: ссылка на неё стоит в конце заказа в WhatsApp (js/zakaz.js). Статистики здесь нет. -->
   <main class="z-main" aria-live="polite">
-    <p class="z-brand"><b>Ramburger</b><span>Проверка заказа</span></p>
-    <div class="z-mark" id="zMark" aria-hidden="true"></div>
-    <h1 class="z-title" id="zTitle">Проверяю заказ…</h1>
+    <p class="z-brand"><b>Ramburger</b><span>Чек заказа из меню</span></p>
+    <div class="z-mark" id="zMark" aria-hidden="true" hidden></div>
+    <h1 class="z-title" id="zTitle">Открываю чек…</h1>
     <p class="z-note" id="zNote"></p>
-    <div class="z-ask" id="zAsk" hidden>
-      <button class="btn btn-main btn-wide" type="button" id="zYes">Да, такой же</button>
-      <button class="btn btn-soft btn-wide" type="button" id="zNo">Нет, другой</button>
-    </div>
-    <p class="z-total" id="zTotal" hidden></p>
-    <div class="z-order" id="zOrder" hidden>
-      <span class="z-label">Заказ по ценам меню</span>
-      <pre class="z-text" id="zText"></pre>
-      <button class="btn btn-main btn-wide" type="button" id="zCopy">Скопировать заказ</button>
-      <p class="z-hint" id="zHint"></p>
-    </div>
-    <button class="z-back" type="button" id="zBack" hidden>Назад к вопросу</button>
+    <p class="z-warn" id="zWarn" hidden></p>
+    <!-- Чек: блюда (цена × количество = сумма), скидки, доставка, итог. Числа считает js/zakaz.js, как в корзине гостя. -->
+    <section class="z-chek" id="zChek" hidden>
+      <ul class="z-rows" id="zRows"></ul>
+      <ul class="z-sums" id="zSums"></ul>
+      <p class="z-total" id="zTotal"></p>
+      <p class="z-way" id="zWay"></p>
+      <p class="z-hint">Адрес, время и пожелания остаются в сообщении гостя.</p>
+      <button class="btn btn-soft btn-wide" type="button" id="zCopy">Скопировать заказ</button>
+    </section>
     <a class="btn btn-soft btn-wide" href="../">Открыть меню</a>
-    <noscript><p class="z-note">Для проверки заказа включите JavaScript.</p></noscript>
+    <noscript><p class="z-note">Чтобы открыть чек, включите JavaScript.</p></noscript>
   </main>
 
-  <script src="../data/menu.js?v=c1a4fbd7"></script>
-  <script src="../data/zapas.js?v=c1a4fbd7"></script>
-  <script src="../js/live.js?v=c1a4fbd7"></script>
-  <script src="z.js?v=c1a4fbd7"></script>
+  <script src="../data/menu.js?v=700ce8d8"></script>
+  <script src="../data/zapas.js?v=700ce8d8"></script>
+  <script src="../js/live.js?v=700ce8d8"></script>
+  <script src="z.js?v=700ce8d8"></script>
 </body>
 </html>
