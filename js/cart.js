@@ -27,21 +27,36 @@ window.Cart = (function () {
 
   let state = {};
   try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
-  for (const k of Object.keys(state)) if (!info(k) || !(state[k] > 0)) delete state[k];
+  // Размер в ключе стоит номером ("shawarma@2"). Рядом храним название размера (2026-11-14):
+  // кафе поменяло размеры, и под тем же номером уже другой. Такая строка уходит из корзины, гость видит подсказку.
+  const NAMES = "ramburger-cart-names";
+  let names = {};
+  try { names = JSON.parse(localStorage.getItem(NAMES)) || {}; } catch (e) { names = {}; }
+  const optName = (k) => { const i = info(k); return i && i.item && i.item.options && i.item.options.length ? i.item.options[k.split("@")[1]].name : ""; };
+  // dropped: сколько строк убрано при открытии (блюда нет в меню, нет в наличии, размер стал другим)
+  let dropped = 0;
+  for (const k of Object.keys(state)) {
+    const gone = !info(k), other = !gone && typeof names[k] === "string" && names[k] !== optName(k);
+    if (gone || other || !(state[k] > 0)) { if (state[k] > 0) dropped++; delete state[k]; }
+  }
 
   const listeners = [];
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* без хранилища корзина живёт до перезагрузки */ }
+    for (const k of Object.keys(names)) if (!state[k]) delete names[k];
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(NAMES, JSON.stringify(names));
+    } catch (e) { /* без хранилища корзина живёт до перезагрузки */ }
     listeners.forEach((fn) => fn());
   }
 
   const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
-  const sum = () => Object.keys(state).reduce((s, k) => s + info(k).price * state[k], 0);
 
   // Итог со скидкой на заказ от суммы и скидкой по акции из админки (2026-11-12).
   // Скидка акции считается от суммы блюд (цены блюд уже со своими скидками), доставка не входит. Рубли округляются.
-  function summary() {
-    const s = sum();
+  // calc считает любые строки [{ info, qty }]: корзину гостя и заказ на странице проверки (js/zakaz.js)
+  function calc(lines) {
+    const s = lines.reduce((a, l) => a + l.info.price * l.qty, 0);
     const b = D.bonus();
     const discount = b && s >= b.min ? Math.round((s * b.percent) / 100) : 0;
     const p = D.promo && D.promo();
@@ -50,20 +65,24 @@ window.Cart = (function () {
     return { sum: s, discount, promoPercent, promoCut, total: s - discount - promoCut, bonus: b, need: b && s < b.min ? b.min - s : 0 };
   }
 
+  const summary = () => calc(Object.keys(state).map((k) => ({ info: info(k), qty: state[k] })));
+
   return {
     byId,
+    dropped,
     rub,
     info,
     qty: (key) => state[key] || 0,
     // Сколько порций блюда во всех вариантах
     qtyDish: (id) => Object.keys(state).reduce((s, k) => (k === id || k.startsWith(id + "@") ? s + state[k] : s), 0),
-    add(key) { if (!info(key)) return; state[key] = (state[key] || 0) + 1; save(); },
+    add(key) { if (!info(key)) return; state[key] = (state[key] || 0) + 1; if (optName(key)) names[key] = optName(key); save(); },
     sub(key) { if (!state[key]) return; state[key] -= 1; if (!state[key]) delete state[key]; save(); },
     clear() { state = {}; save(); },
     lines: () => Object.keys(state).map((k) => ({ key: k, info: info(k), qty: state[k] })),
     count: () => Object.values(state).reduce((a, b) => a + b, 0),
     total: () => summary().total,
     summary,
+    calc,
     onChange(fn) { listeners.push(fn); },
   };
 })();

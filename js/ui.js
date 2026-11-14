@@ -59,12 +59,12 @@ window.UI = (function () {
   }
 
   let toastTimer;
-  function toast(text) {
+  function toast(text, ms) {
     const t = $("toast");
     t.textContent = text;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+    toastTimer = setTimeout(() => t.classList.remove("show"), ms || 1800);
   }
 
   // Блюдо летит дугой от кнопки к корзине: с весом, разгоном и торможением

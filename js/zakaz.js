@@ -1,0 +1,80 @@
+// Заказ: расчёт, текст для WhatsApp и ссылка проверки (2026-11-14).
+// Файлом пользуются экран заказа (js/order.js) и страница проверки (z/z.js): текст и сумму считает один код.
+// Ссылка проверки стоит в конце заказа. В ней: блюда, количество, получение, село и итог сайта. Цен в ней нет.
+// Работница кафе нажимает ссылку: страница считает заказ заново по ценам меню кафе.
+// Гость может переписать текст в WhatsApp, но цены на странице проверки берутся из меню, а не из текста.
+// Адрес, время, оплата и пожелания в ссылку не идут: личное в адреса не кладём.
+// Заказ в коде: z = { items: [[ключ корзины, количество]], mode: "delivery" | "pickup", place: "село" }.
+
+window.Zakaz = (function () {
+  const L = window.Live, D = window.Data, O = window.ORDER, cart = window.Cart;
+  const placeOf = (name) => O.places.find((p) => p.name === name);
+  // Цена не задана: текст кафе (у Рамбургера «по тарифу такси», js/live.js, noPrice)
+  const feeOf = (price) => (price === null ? O.noPrice : price ? cart.rub(price) : "бесплатно");
+
+  // Суммы заказа по меню. missing: сколько строк не нашлось (блюда нет в меню, нет в наличии, размер другой).
+  // fee: цена доставки, null: цена не задана или село не выбрано. С собой: 0.
+  function sums(z) {
+    const all = z.items.map(([key, qty]) => ({ key, qty, info: cart.info(key) }));
+    const lines = all.filter((l) => l.info);
+    const deliv = z.mode === "delivery", place = deliv ? placeOf(z.place) : null;
+    const fee = !deliv ? 0 : place ? place.price : null;
+    const sm = cart.calc(lines);
+    return { lines, missing: all.length - lines.length, sm, deliv, place, fee, total: sm.total + (fee || 0) };
+  }
+
+  // Текст заказа. x: адрес, время, оплата, пожелания (страница проверки их не знает).
+  // short: строки блюд без суммы строки, для длинного заказа. head: первая строка.
+  function text(z, x, short, head) {
+    x = x || {};
+    const s = sums(z), sm = s.sm;
+    const rows = s.lines.map(({ info, qty }, i) => `${i + 1}. ${info.name} × ${qty}` + (short ? "" : ` = ${cart.rub(info.price * qty)}`));
+    const out = [head || "Здравствуйте! Заказ с сайта «Рамбургер».", "", ...rows, ""];
+    // Акция из админки: кафе сразу видит, что гостю положено по акции
+    const pr = D.promo && D.promo();
+    if (pr) out.splice(1, 0, `Акция: ${pr.text}`);
+    out.push(`Блюда: ${cart.rub(sm.sum - sm.discount)}`);
+    if (sm.promoCut > 0) out.push(`Скидка по акции ${sm.promoPercent}%: −${cart.rub(sm.promoCut)}`);
+    if (s.deliv) out.push(`Доставка: ${feeOf(s.fee)}`);
+    out.push(s.deliv && s.fee === null ? `*Итого без доставки: ${cart.rub(s.total)}*` : `*Итого: ${cart.rub(s.total)}*`, "");
+    if (s.deliv) {
+      out.push(`Получение: доставка${s.place ? `, ${s.place.name}` : ""}`);
+      if (x.addr) out.push(`Адрес: ${x.addr}`);
+    } else {
+      out.push(`Получение: заберу сам${x.time ? `, ${x.time}` : ""}`);
+    }
+    if (x.pay) out.push(`Оплата: ${x.pay}`);
+    if (x.note) out.push(`Пожелания: ${x.note}`);
+    return out.join("\n");
+  }
+
+  // Заказ в хвост адреса и обратно. Знаки только буквы, цифры, дефис и точка: звёздочки и подчёркивания
+  // WhatsApp читает как жирный и курсив. В конце 5 знаков сверки (Live.kod): ссылка обрезана или испорчена, мы это видим.
+  const pack64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, ".").replace(/=+$/, "");
+  const unpack64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/\./g, "/")), (c) => c.charCodeAt(0)));
+
+  function pack(z) {
+    const s = JSON.stringify([1, z.items, z.mode === "delivery" ? "d" : "p", z.place || "", sums(z).total]);
+    return pack64(s) + L.kod(s);
+  }
+
+  // Заказ из хвоста адреса: { z, total } или null (ссылка испорчена)
+  function unpack(tail) {
+    try {
+      tail = String(tail || "");
+      const s = unpack64(tail.slice(0, -5));
+      if (tail.length < 10 || L.kod(s) !== tail.slice(-5)) return null;
+      const a = JSON.parse(s);
+      const okItem = (x) => Array.isArray(x) && x.length === 2 && typeof x[0] === "string" && Number.isInteger(x[1]) && x[1] > 0 && x[1] < 1000;
+      if (!Array.isArray(a) || a[0] !== 1 || !Array.isArray(a[1]) || !a[1].length || !a[1].every(okItem)) return null;
+      if ((a[2] !== "d" && a[2] !== "p") || typeof a[3] !== "string" || !Number.isFinite(a[4])) return null;
+      return { z: { items: a[1], mode: a[2] === "d" ? "delivery" : "pickup", place: a[3] }, total: a[4] };
+    } catch (e) { return null; }
+  }
+
+  // Адрес страницы проверки рядом с меню: на сайте кафе это его домен, на компьютере разработки localhost
+  const base = typeof location !== "undefined" && location.href ? new URL("z/", location.href.split("#")[0]).href : "z/";
+  const url = (z) => base + "#" + pack(z);
+
+  return { sums, text, pack, unpack, url, feeOf };
+})();

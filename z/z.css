@@ -1,0 +1,25 @@
+/* Страница проверки заказа (z/index.html). Цвета и шрифты только из переменных css/base.css. */
+.z-main { width: min(100%, 520px); margin: 0 auto; padding: 20px 16px calc(28px + var(--safe-b)); display: grid; gap: 14px; justify-items: center; text-align: center; }
+.z-brand { display: grid; gap: 2px; }
+.z-brand b { font: 800 22px/1.1 var(--head); color: var(--red); }
+.z-brand span { font: 700 13px/1.2 var(--body); color: var(--tobacco); }
+
+/* Круг с галочкой или крестиком: зелёный, красный, серый (ждём или нет заказа) */
+.z-mark { width: 112px; height: 112px; margin-top: 6px; display: grid; place-items: center; border-radius: 50%; background: var(--tobacco); color: #fff; box-shadow: var(--shadow); }
+.z-mark svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.z-mark.ok { background: var(--wa); animation: z-pop 0.5s var(--spring) both; }
+.z-mark.bad { background: var(--red); animation: z-pop 0.5s var(--spring) both; }
+@keyframes z-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .z-mark.ok, .z-mark.bad { animation: none; } }
+
+.z-title { font: 800 26px/1.15 var(--head); }
+.z-note { max-width: 36ch; font: 600 15.5px/1.45 var(--body); color: var(--tobacco); }
+.z-total { padding: 12px 20px; border-radius: 16px; background: var(--cream); box-shadow: var(--shadow); font: 800 30px/1.1 var(--head); }
+.z-total small { display: block; margin-bottom: 4px; font: 700 13px/1.2 var(--body); color: var(--tobacco); }
+
+.z-order { width: 100%; display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--cream); box-shadow: var(--shadow); text-align: left; }
+.z-label { font: 700 13px/1.2 var(--body); color: var(--tobacco); }
+.z-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 15px/1.5 var(--body); color: var(--coal); }
+.z-order .btn { min-height: 54px; font-size: 16px; }
+.z-hint { font: 600 13px/1.4 var(--body); color: var(--tobacco); text-align: center; }
+.z-main > .btn { min-height: 48px; }

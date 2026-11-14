@@ -86,6 +86,10 @@
 [data-full] .btn-wa { min-height: 58px; font-size: 17px; }
 .o-hint { margin-top: 10px; text-align: center; font-size: 13px; color: var(--tobacco); }
 .o-clear { display: block; min-height: 44px; margin: 6px auto 0; padding: 0 12px; border: 0; background: none; font-weight: 600; font-size: 14px; color: var(--tobacco); text-decoration: underline; text-underline-offset: 3px; }
+/* Вопрос после нажатия «Отправить заказ»: против двойных заказов (2026-11-14) */
+.o-sent { display: grid; gap: 10px; margin-top: 4px; padding: 16px; border-radius: 16px; background: var(--cream); box-shadow: var(--shadow); text-align: center; }
+.o-sent b { font: 800 19px/1.2 var(--body); }
+.o-sent p { margin-bottom: 4px; font-size: 14.5px; color: var(--tobacco); }
 
 /* Кафе */
 .cafe-hero { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 4px 0 18px; }

@@ -140,5 +140,13 @@
   cart.onChange(sync);
   sync();
 
+  // Меню открылось заново после правок кафе (js/boot.js): вернуть место на странице и сказать гостю.
+  // Из корзины ушли строки (блюда нет в меню или размер стал другим, js/cart.js): сказать, чтобы гость проверил заказ.
+  let renewed = null;
+  try { renewed = sessionStorage.getItem("ramburger-renew-note"); sessionStorage.removeItem("ramburger-renew-note"); } catch (e) { /* нет памяти вкладки */ }
+  if (renewed !== null) scrollTo(0, Number(renewed) || 0);
+  if (cart.dropped) toast("Меню изменилось: часть блюд убрана из корзины. Проверьте заказ.", 5000);
+  else if (renewed !== null) toast("Меню обновилось: цены и блюда свежие", 3000);
+
   addEventListener("scroll", () => document.querySelector(".appbar").classList.toggle("scrolled", scrollY > 4), { passive: true });
 })();

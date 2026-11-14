@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Проверка заказа · Рамбургер</title>
+  <meta name="description" content="Проверка заказа из меню кафе «Рамбургер» по ценам меню.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#EFB017">
+  <link rel="icon" href="../img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css?v=ebf86283">
+  <link rel="stylesheet" href="z.css?v=ebf86283">
+</head>
+<body class="z">
+  <!-- Страница проверки заказа: ссылка на неё стоит в конце заказа в WhatsApp (js/zakaz.js). Статистики здесь нет. -->
+  <main class="z-main" aria-live="polite">
+    <p class="z-brand"><b>Ramburger</b><span>Проверка заказа</span></p>
+    <div class="z-mark" id="zMark" aria-hidden="true"></div>
+    <h1 class="z-title" id="zTitle">Проверяю заказ…</h1>
+    <p class="z-note" id="zNote"></p>
+    <p class="z-total" id="zTotal" hidden></p>
+    <div class="z-order" id="zOrder" hidden>
+      <span class="z-label">Заказ по ценам меню</span>
+      <pre class="z-text" id="zText"></pre>
+      <button class="btn btn-main btn-wide" type="button" id="zCopy">Скопировать заказ</button>
+      <p class="z-hint" id="zHint"></p>
+    </div>
+    <a class="btn btn-soft btn-wide" href="../">Открыть меню</a>
+    <noscript><p class="z-note">Для проверки заказа включите JavaScript.</p></noscript>
+  </main>
+
+  <script src="../data/menu.js?v=ebf86283"></script>
+  <script src="../data/zapas.js?v=ebf86283"></script>
+  <script src="../js/live.js?v=ebf86283"></script>
+  <script src="z.js?v=ebf86283"></script>
+</body>
+</html>

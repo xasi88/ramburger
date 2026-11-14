@@ -9,7 +9,20 @@ window.OrderView = (function () {
   // Кафе работает доставкой, она первая. «С собой» только если Ильяс разрешил.
   const MODES = [["delivery", "Доставка", ico.truck]].concat(O.pickup ? [["pickup", "С собой", ico.walk]] : []);
   const one = (list, name) => (list.length === 1 ? name(list[0]) : "");
-  const state = { mode: "delivery", place: one(O.places, (p) => p.name), pay: one(O.pay, (x) => x), time: "", addr: "", note: "" };
+  // sent: гость нажал «Отправить заказ», ждём ответа «Заказ отправлен?» (2026-11-14, против двойных заказов)
+  const state = { mode: "delivery", place: one(O.places, (p) => p.name), pay: one(O.pay, (x) => x), time: "", addr: "", note: "", sent: false };
+  // Поля заказа живут в памяти вкладки (sessionStorage): меню открылось заново после правок кафе (js/boot.js),
+  // а село, адрес и пожелания остались. Это память телефона гостя: в сеть и в Метрику она не уходит.
+  const FORM = "ramburger-order";
+  try {
+    const s = JSON.parse(sessionStorage.getItem(FORM)) || {};
+    if (MODES.some(([m]) => m === s.mode)) state.mode = s.mode;
+    if (O.places.some((p) => p.name === s.place)) state.place = s.place;
+    if (O.pay.includes(s.pay)) state.pay = s.pay;
+    ["time", "addr", "note"].forEach((f) => { if (typeof s[f] === "string") state[f] = s[f].slice(0, 140); });
+    state.sent = s.sent === true;
+  } catch (e) { /* нет памяти вкладки: поля пустые, как раньше */ }
+  const keep = () => { try { sessionStorage.setItem(FORM, JSON.stringify(state)); } catch (e) { /* не страшно */ } };
   const CLOSED = `Сейчас заказы не принимаем. Откроемся в ${C.open}:00, корзина сохранится.`;
   const mounts = [];
 
@@ -22,8 +35,7 @@ window.OrderView = (function () {
       <div class="o-chips" role="radiogroup" aria-label="${label}">${list.map(([v, sub]) =>
         `<button type="button" role="radio" aria-checked="false" data-${kind}="${esc(v)}"><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`).join("")}</div></div>`;
   }
-  // Цена не задана: текст кафе (у Рамбургера «по тарифу такси», js/live.js, noPrice)
-  const feeOf = (price) => (price === null ? O.noPrice : price ? cart.rub(price) : "бесплатно");
+  const feeOf = window.Zakaz.feeOf;
 
   function skeleton(side) {
     return `
@@ -57,7 +69,13 @@ window.OrderView = (function () {
         <p class="o-total-note" data-total-note hidden></p>
         <p class="o-closed" data-closed hidden>${CLOSED}</p>
         <a class="btn btn-wa btn-wide" data-send target="_blank" rel="noopener">${ico.wa}Отправить заказ в WhatsApp</a>
-        <p class="o-hint" data-hint>Откроется WhatsApp кафе с готовым заказом и суммой. Останется нажать «Отправить».</p>
+        <p class="o-hint" data-hint>Откроется WhatsApp кафе с готовым заказом и суммой. Останется нажать «Отправить». Текст заказа не меняйте: кафе сверяет его с меню. Хотите добавить что-то: напишите отдельным сообщением.</p>
+        <div class="o-sent" data-sent hidden>
+          <b>Заказ отправлен?</b>
+          <p>Если вы отправили сообщение в WhatsApp, корзину можно очистить.</p>
+          <button class="btn btn-main btn-wide" type="button" data-sent-yes>Да, очистить корзину</button>
+          <button class="btn btn-soft btn-wide" type="button" data-sent-no>Нет, вернуться к заказу</button>
+        </div>
         <button class="o-clear" type="button" data-clear>Очистить заказ</button>
       </div>`;
   }
@@ -99,11 +117,15 @@ window.OrderView = (function () {
         return;
       }
       if (e.target.closest("[data-clear]")) { cart.clear(); toast("Заказ очищен"); return; }
+      if (e.target.closest("[data-sent-yes]")) { state.note = ""; state.time = ""; cart.clear(); toast("Корзина очищена. Спасибо за заказ!"); return; }
+      if (e.target.closest("[data-sent-no]")) { asked(false); return; }
       const send = e.target.closest("[data-send]");
       if (!send) return;
       const why = problem(el);
       if (why) { e.preventDefault(); toast(why); return; }
       window.Stats.order(cart.lines(), state.mode, total());
+      // Вопрос «Заказ отправлен?» встаёт чуть позже: нажатие сначала открывает WhatsApp
+      setTimeout(() => asked(true), 400);
     });
     el.addEventListener("input", (e) => {
       const f = e.target.dataset.f;
@@ -126,35 +148,27 @@ window.OrderView = (function () {
   const total = () => cart.summary().total + (fee() || 0);
   const feeText = () => (fee() === null && O.places.length && !placeOf() ? "выберите село" : feeOf(fee()));
 
-  function message() {
-    const rows = cart.lines().map(({ info, qty }, i) => `${i + 1}. ${info.name} × ${qty} = ${cart.rub(info.price * qty)}`);
-    const sm = cart.summary(), f = fee(), deliv = state.mode === "delivery";
-    const out = ["Здравствуйте! Заказ с сайта «Рамбургер».", "", ...rows, ""];
-    // Акция из админки: кафе сразу видит, что гостю положено по акции
-    const pr = window.Data.promo && window.Data.promo();
-    if (pr) out.splice(1, 0, `Акция: ${pr.text}`);
-    out.push(`Блюда: ${cart.rub(sm.sum - sm.discount)}`);
-    if (sm.promoCut > 0) out.push(`Скидка по акции ${sm.promoPercent}%: −${cart.rub(sm.promoCut)}`);
-    if (deliv) out.push(`Доставка: ${feeOf(f)}`);
-    out.push(deliv && f === null ? `*Итого без доставки: ${cart.rub(total())}*` : `*Итого: ${cart.rub(total())}*`, "");
-    if (deliv) {
-      out.push(`Получение: доставка${placeOf() ? `, ${placeOf().name}` : ""}`);
-      if (state.addr.trim()) out.push(`Адрес: ${state.addr.trim()}`);
-    } else {
-      out.push(`Получение: заберу сам${state.time.trim() ? `, ${state.time.trim()}` : ""}`);
-    }
-    if (state.pay) out.push(`Оплата: ${state.pay}`);
-    if (state.note.trim()) out.push(`Пожелания: ${state.note.trim()}`);
-    return out.join("\n");
+  // Текст заказа и ссылку проверки в его конце собирает js/zakaz.js: тот же код считает заказ на странице проверки.
+  // short: строки блюд без суммы строки, для длинного заказа (ссылка WhatsApp короче, итог тот же)
+  const zakaz = () => ({ items: cart.lines().map((l) => [l.key, l.qty]), mode: state.mode, place: placeOf() ? state.place : "" });
+  function message(short) {
+    const z = zakaz(), x = { addr: state.addr.trim(), time: state.time.trim(), pay: state.pay, note: state.note.trim() };
+    return `${window.Zakaz.text(z, x, short)}\n\nПроверка заказа: ${window.Zakaz.url(z)}`;
   }
 
+  // Ссылка длиннее LONG знаков: заказ уходит коротким видом. Длинную ссылку телефон может обрезать.
+  const LONG = 3500;
   function link() {
-    const href = `https://wa.me/${C.phone}?text=${encodeURIComponent(message())}`;
+    let text = encodeURIComponent(message());
+    if (text.length > LONG) text = encodeURIComponent(message(true));
+    const href = `https://wa.me/${C.phone}?text=${text}`;
+    keep();
     mounts.forEach((m) => { m.querySelector("[data-send]").href = href; });
   }
 
   function update() {
     const lines = cart.lines(), open = D.canOrder(), deliv = state.mode === "delivery", f = fee();
+    if (!lines.length) state.sent = false;
     const idx = MODES.findIndex(([m]) => m === state.mode);
     mounts.forEach((el) => {
       const q = (s) => el.querySelector(s);
@@ -185,8 +199,12 @@ window.OrderView = (function () {
       el.querySelectorAll("[data-pay]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.pay === state.pay)));
       // Кафе закрыто и ночью заказы не принимают: кнопка серая, рядом объяснение
       q("[data-closed]").hidden = open;
-      q("[data-hint]").hidden = !open;
+      q("[data-hint]").hidden = !open || state.sent;
+      // Ждём ответа «Заказ отправлен?»: кнопки отправки и очистки убраны, второй раз заказ не уйдёт случайно
+      q("[data-sent]").hidden = !state.sent;
+      q("[data-clear]").hidden = state.sent;
       const send = q("[data-send]");
+      send.hidden = state.sent;
       send.classList.toggle("off", !open);
       send.setAttribute("aria-disabled", String(!open));
       el.querySelectorAll("[data-f]").forEach((x) => { if (document.activeElement !== x) x.value = state[x.dataset.f]; });
@@ -194,5 +212,7 @@ window.OrderView = (function () {
     link();
   }
 
-  return { mount, update, message, total };
+  function asked(v) { state.sent = v && cart.lines().length > 0; update(); }
+
+  return { mount, update, message, total, asked };
 })();

@@ -68,7 +68,22 @@
   // Открыто ли кафе сейчас: часы по Москве
   function openNow(cafe, date) {
     const h = Number(new Intl.DateTimeFormat("ru-RU", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Moscow" }).format(date || new Date()));
-    return h >= cafe.open && h < cafe.close;
+    // Закрытие после полуночи (11:00-02:00): открыто вечером и в первые часы ночи. Часы равны: круглые сутки.
+    if (cafe.open === cafe.close) return true;
+    return cafe.open < cafe.close ? h >= cafe.open && h < cafe.close : h >= cafe.open || h < cafe.close;
+  }
+
+  // Знаки сверки (2026-11-14): 5 знаков по буквам и цифрам текста. Ими кончается ссылка проверки заказа (js/zakaz.js):
+  // ссылку обрезали или испортили, страница проверки это видит. Секрета здесь нет: цены страница берёт из меню.
+  function kod(text) {
+    const s = String(text).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h >>>= 0;
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "";
+    for (let i = 0; i < 5; i++) { out += A[h & 31]; h >>>= 5; }
+    return out;
   }
 
   // Меню из файла + правки админки. Удалённые блюда убираются; keep.deleted оставляет их (админка, бот).
@@ -144,13 +159,14 @@
       if (!res.ok) throw new Error("Firestore " + res.status);
       const doc = await res.json();
       const s = doc.fields && doc.fields.json && doc.fields.json.stringValue;
-      return { live: s ? JSON.parse(s) : null };
+      // at: когда правки записаны в базу. По нему меню выбирает, что свежее: копия в браузере или запасная копия сайта.
+      return { live: s ? JSON.parse(s) : null, at: doc.updateTime || "" };
     } finally {
       clearTimeout(timer);
     }
   }
 
-  root.Live = { FB, CACHE, FIELDS, merge, visible, priced, rank, sortItems, sortSections, fetchLive, orderOf, promoOf, openNow, fee };
+  root.Live = { FB, CACHE, FIELDS, merge, visible, priced, rank, sortItems, sortSections, fetchLive, orderOf, promoOf, openNow, fee, kod };
 
   // В меню файл стоит в <head> с отметкой data-early: запрос к базе уходит сразу, пока грузится страница.
   // Первый запрос к серверу Google бывает дольше 2 секунд (2026-11-05: 2,5 с, меню взяло старую копию).

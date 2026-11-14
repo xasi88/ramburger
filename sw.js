@@ -5,15 +5,16 @@
 // Правки админки (Firestore) идут мимо: запросы к чужому адресу работник не трогает.
 const CACHE = "ramburger-v4";
 const CORE = [
-  "./", "index.html", "data/menu.js", "manifest.webmanifest",
+  "./", "index.html", "data/menu.js", "data/zapas.js", "manifest.webmanifest",
   "css/base.css", "css/menu.css", "css/views.css",
   "js/live.js", "js/boot.js",
-  "js/data.js", "js/icons.js", "js/cart.js", "js/ui.js", "js/stats.js", "js/menu.js", "js/order.js", "js/version.js", "js/app.js", "js/install.js",
+  "js/data.js", "js/icons.js", "js/cart.js", "js/zakaz.js", "js/ui.js", "js/stats.js", "js/menu.js", "js/order.js", "js/version.js", "js/app.js", "js/install.js",
   "img/icon-192.png", "img/food/f72.webp",
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // Файлы кладём по одному (2026-11-14): один пропавший файл не срывает всю установку, остальные сохраняются
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -35,7 +36,9 @@ self.addEventListener("fetch", (e) => {
       if (res.ok) cache.put(e.request, res.clone());
       return res;
     } catch (err) {
-      return (await cache.match(e.request, { ignoreSearch: true })) || (await cache.match("index.html")) || Response.error();
+      // Страницу без сети заменяет сохранённая index.html. Скрипту или стилю страницу не отдаём: браузер прочёл бы её как код.
+      const page = e.request.mode === "navigate" ? await cache.match("index.html") : null;
+      return (await cache.match(e.request, { ignoreSearch: true })) || page || Response.error();
     }
   })());
 });
