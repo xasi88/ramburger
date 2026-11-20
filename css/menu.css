@@ -171,3 +171,11 @@
 .d-price s { font-size: 16px; font-weight: 600; opacity: 0.55; }
 #dCtl { flex: 1; }
 @keyframes settle { from { transform: scale(1.08); } }
+
+/* Меню текстом (tools/menu-tekstom.mjs): его читают роботы, гость видит, пока грузится живое меню */
+.menu-tekst-lead { margin: 8px 0 4px; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--tobacco); }
+.menu-tekst { list-style: none; margin: 0; padding: 0; }
+.menu-tekst li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+.menu-tekst small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--tobacco); }
+.menu-tekst b { flex: none; max-width: 50%; text-align: right; font-weight: 800; }
+.intro .menu-tekst-lead { color: var(--cream); }

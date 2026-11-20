@@ -43,20 +43,17 @@
 
   <!-- Правки админки: запрос к базе уходит сразу, пока грузится страница -->
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-  <script src="js/live.js?v=700ce8d8" data-early></script>
+  <script src="js/live.js?v=024c0158" data-early></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=700ce8d8">
-  <link rel="stylesheet" href="css/menu.css?v=700ce8d8">
-  <link rel="stylesheet" href="css/views.css?v=700ce8d8">
+  <link rel="stylesheet" href="css/base.css?v=024c0158">
+  <link rel="stylesheet" href="css/menu.css?v=024c0158">
+  <link rel="stylesheet" href="css/views.css?v=024c0158">
 </head>
 <body>
   <noscript>
-    <h1>Кафе «Рамбургер» в Валерике: меню и заказ в WhatsApp</h1>
-    <p>Суши и фастфуд: бургеры и хот-доги, шаурма и лаваш, пицца, суши, закуски, вок и лапша, горячее, салаты.</p>
-    <p>Каждый день 11:00 - 23:00. Доставка по Валерику, в Гихи и Катар-Юрт, можно забрать с собой.</p>
-    <p>Заказ: <a href="https://wa.me/79280026880">WhatsApp +7 928 002-68-80</a>. Для полного меню включите JavaScript.</p>
+    <p class="menu-tekst-lead">Для корзины и заказа в WhatsApp включите JavaScript. Заказ: <a href="https://wa.me/79280026880">WhatsApp +7 928 002-68-80</a>.</p>
   </noscript>
   <header class="appbar">
     <div class="appbar-in">
@@ -77,9 +74,53 @@
       <div class="menu-layout">
         <div class="menu-main">
           <div class="promo" id="promo" hidden></div>
-          <div class="intro" id="intro"></div>
+          <div class="intro" id="intro">
+          <!-- intro-tekstom -->
+          <h1 class="intro-title">Кафе «Рамбургер» в Валерике: меню и заказ в WhatsApp</h1>
+          <p class="menu-tekst-lead">Суши и фастфуд. Каждый день 11:00 - 23:00. Доставка: Валерик 150 ₽, Гихи 300 ₽, Катар-Юрт 300 ₽, Другое село, можно забрать с собой. Заказ в WhatsApp +7 928 002-68-80.</p>
+          <!-- /intro-tekstom -->
+          </div>
           <nav class="chips" id="chips" aria-label="Разделы меню"><div class="chips-track" id="chipsTrack"><span class="chips-pill" id="chipsPill"></span></div></nav>
-          <div id="groups"></div>
+          <div id="groups">
+          <!-- menu-tekstom -->
+          <section class="group" id="g-burgers" aria-labelledby="h-burgers">
+            <div class="group-head"><h2 id="h-burgers">Бургеры и хот-доги</h2></div>
+            <ul class="menu-tekst"><li><span>Чизбургер</span><b>140 ₽</b></li><li><span>Хот-дог</span><b>140 ₽</b></li><li><span>Рам-лонгер</span><b>200 ₽</b></li><li><span>Гиро в лаваше</span><b>250 ₽</b></li><li><span>Мини бургеры</span><b>500 ₽</b></li><li><span>Чиз в кляре</span><b>250 ₽</b></li><li><span>Чикен Чиз</span><b>250 ₽</b></li><li><span>Чиабатта</span><b>250 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-shawarma" aria-labelledby="h-shawarma">
+            <div class="group-head"><h2 id="h-shawarma">Шаурма и лаваш</h2></div>
+            <ul class="menu-tekst"><li><span>Шаурма</span><b>Маленькая 150 ₽, Средняя 200 ₽, Большая 220 ₽</b></li><li><span>Шаурма в кляре</span><b>250 ₽</b></li><li><span>Донар</span><b>200 ₽</b></li><li><span>Бурито</span><b>200 ₽</b></li><li><span>Кинкер</span><b>200 ₽</b></li><li><span>Тортилья</span><b>200 ₽</b></li><li><span>Лаваш Гиро</span><b>50 ₽</b></li><li><span>Лаваш Люля</span><b>50 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-pizza" aria-labelledby="h-pizza">
+            <div class="group-head"><h2 id="h-pizza">Пицца</h2><p>Два размера: маленькая и большая.</p></div>
+            <ul class="menu-tekst"><li><span>Пицца-бьянка по-деревенски<small>Курица, грибы, сыр, помидор, картошка по-деревенски.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца 4 сезона<small>Курица, грибы, колбаса, помидор, пекинка, сыр, майонез.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца фри<small>Курица, сыр, фри, соус гиро.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца Ассорти<small>Курица, фарш мясной, грибы, помидор, сыр.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца куриная<small>Курица, сыр, помидор.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца мясная<small>Фарш, помидор, сыр.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца Пепперони<small>Колбаса, сыр, соус пиццы.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца грибная<small>Грибы, сыр, соус пиццы.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца Маргарита<small>Сыр, помидор, соус.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца Мексиканец<small>Колбаса, сыр, острый перец халапеньо.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца сырная<small>Сыр, сырный соус.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца Фреш<small>Кукуруза, сыр, сосиски, соус.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Пицца Цезарь<small>Сыр, цезарь соус, пекинка, помидор, сухари, курица.</small></span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Сладкая пицца</span><b>450 ₽</b></li><li><span>Пицца ассорти</span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Классика</span><b>Маленькая 400 ₽, Большая 450 ₽</b></li><li><span>Итальянский</span><b>Маленькая 400 ₽, Большая 450 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-sushi" aria-labelledby="h-sushi">
+            <div class="group-head"><h2 id="h-sushi">Суши</h2></div>
+            <ul class="menu-tekst"><li><span>Красный дракон</span><b>330 ₽</b></li><li><span>Сэндвич ролл</span><b>330 ₽</b></li><li><span>Горячий шик</span><b>300 ₽</b></li><li><span>Бешеный лосось</span><b>300 ₽</b></li><li><span>Сырный ролл</span><b>330 ₽</b></li><li><span>Гора Фудзи</span><b>330 ₽</b></li><li><span>Ролл-Тайфун</span><b>330 ₽</b></li><li><span>Филадельфия</span><b>330 ₽</b></li><li><span>Калифорния с лососем</span><b>300 ₽</b></li><li><span>Канада</span><b>300 ₽</b></li><li><span>Ролл с креветкой</span><b>240 ₽</b></li><li><span>Гора Фудзияма</span><b>330 ₽</b></li><li><span>Мексиканец темпура</span><b>330 ₽</b></li><li><span>Оазис</span><b>330 ₽</b></li><li><span>Бешеный лосось в темпуре</span><b>300 ₽</b></li><li><span>Сырная Канада</span><b>330 ₽</b></li><li><span>Цезарь</span><b>330 ₽</b></li><li><span>Мексиканец</span><b>330 ₽</b></li><li><span>Канада</span><b>300 ₽</b></li><li><span>Ночная колифорния</span><b>330 ₽</b></li><li><span>Дикий лосось</span><b>300 ₽</b></li><li><span>Цунами</span><b>300 ₽</b></li><li><span>Ролл с лососем</span><b>240 ₽</b></li><li><span>Спринг ролл</span><b>330 ₽</b></li><li><span>Замеченный ролл</span><b>330 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-snacks" aria-labelledby="h-snacks">
+            <div class="group-head"><h2 id="h-snacks">Закуски</h2></div>
+            <ul class="menu-tekst"><li><span>Картошка фри</span><b>140 ₽</b></li><li><span>Картошка по-деревенски</span><b>140 ₽</b></li><li><span>Крылышки шашлычные</span><b>3 шт 180 ₽, 6 шт 360 ₽, 9 шт 540 ₽</b></li><li><span>Стрипсы</span><b>3 шт 190 ₽, 6 шт 360 ₽, 9 шт 500 ₽</b></li><li><span>Наггетсы</span><b>3 шт 70 ₽, 6 шт 140 ₽, 9 шт 220 ₽</b></li><li><span>Креветки в кляре</span><b>6 шт 350 ₽, 9 шт 480 ₽</b></li><li><span>Острый микс</span><b>350 ₽</b></li><li><span>Бокс 1</span><b>350 ₽</b></li><li><span>Сет фаст фуда</span><b>1 100 ₽</b></li><li><span>Комбо хруст</span><b>1 000 ₽</b></li><li><span>Греческое блюдо</span><b>350 ₽</b></li><li><span>Крылышки острые</span><b>3 шт Маленькая 180 ₽, 6 шт Большая 360 ₽, 9 ш 540 ₽</b></li><li><span>Томатный соус</span><b>40 ₽</b></li><li><span>Сырный соус</span><b>40 ₽</b></li><li><span>Гиро соус</span><b>50 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-wok" aria-labelledby="h-wok">
+            <div class="group-head"><h2 id="h-wok">Вок и лапша</h2></div>
+            <ul class="menu-tekst"><li><span>Вок с рисом</span><b>300 ₽</b></li><li><span>Удон лапша</span><b>300 ₽</b></li><li><span>Чикен вок</span><b>380 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-hot" aria-labelledby="h-hot">
+            <div class="group-head"><h2 id="h-hot">Горячее</h2></div>
+            <ul class="menu-tekst"><li><span>Сырная тортилья салатом</span><b>350 ₽</b></li><li><span>Мексиканец</span><b>350 ₽</b></li><li><span>Гиро</span><b>350 ₽</b></li><li><span>Чикен-слайс на мангале</span><b>380 ₽</b></li><li><span>Люля<small>Люля, лук с уксусом, лаваш. Острый и белый соусы в комплекте.</small></span><b>550 ₽</b></li><li><span>Комбо 3</span><b>430 ₽</b></li><li><span>Комбо 2</span><b>430 ₽</b></li><li><span>Комбо 4</span><b>430 ₽</b></li><li><span>Комбо 1</span><b>430 ₽</b></li><li><span>Комбо 5</span><b>430 ₽</b></li><li><span>Гиро с крыльями</span><b>400 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-salads" aria-labelledby="h-salads">
+            <div class="group-head"><h2 id="h-salads">Салаты</h2></div>
+            <ul class="menu-tekst"><li><span>Свежий салат</span><b>230 ₽</b></li><li><span>Цезарь</span><b>250 ₽</b></li><li><span>Салат Поке<small>Огурец, помидор, креветки, лосось, икра, сыр, авокадо, соус.</small></span><b>400 ₽</b></li></ul>
+          </section>
+          <section class="group" id="g-smw9dcs1o" aria-labelledby="h-smw9dcs1o">
+            <div class="group-head"><h2 id="h-smw9dcs1o">Напитки</h2></div>
+            <ul class="menu-tekst"><li><span>Мохито</span><b>80 ₽</b></li><li><span>Баночный пепси</span><b>80 ₽</b></li><li><span>Пепси 1 литр</span><b>140 ₽</b></li><li><span>Пепси 2 литр</span><b>190 ₽</b></li><li><span>Зеленокумский</span><b>70 ₽</b></li><li><span>Зеленый чай 1 литр</span><b>140 ₽</b></li><li><span>Черный чай</span><b>150 ₽</b></li></ul>
+          </section>
+          <!-- /menu-tekstom -->
+          </div>
           <p class="demo-note" id="demoNote" hidden>Бета-версия меню. Цены уточняйте при заказе.</p>
           <p class="ym-note">Сайт считает посещения через Яндекс Метрику и использует cookies.</p>
         </div>
@@ -90,7 +131,7 @@
     <section class="view" id="view-search" data-view="search" aria-label="Поиск" hidden>
       <div class="page">
         <a class="back" href="#menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Меню</a>
-        <h1 class="page-title">Поиск</h1>
+        <h2 class="page-title">Поиск</h2>
         <label class="searchbox">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <input id="q" type="search" placeholder="Пицца, ролл, шаурма…" autocomplete="off" enterkeyhint="search" aria-label="Найти блюдо">
@@ -125,7 +166,7 @@
       <div class="d-art" id="dArt"></div>
       <div class="d-body">
         <p class="d-meta" id="dMeta"></p>
-        <h2 class="d-name" id="dName"></h2>
+        <h2 class="d-name" id="dName">Блюдо</h2>
         <p class="d-desc" id="dDesc"></p>
         <div class="d-opts" id="dOpts" role="group" aria-label="Размер" hidden></div>
         <div class="d-buy"><b class="d-price" id="dPrice"></b><div id="dCtl"></div></div>
@@ -136,10 +177,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <span class="flyer" id="flyer" aria-hidden="true"></span>
 
-  <script src="data/menu.js?v=700ce8d8"></script>
+  <script src="data/menu.js?v=024c0158"></script>
   <!-- Запасная копия правок кафе: меню берёт её, когда база не ответила (js/boot.js) -->
-  <script src="data/zapas.js?v=700ce8d8"></script>
+  <script src="data/zapas.js?v=024c0158"></script>
   <!-- boot.js ждёт правки админки из базы (js/live.js в head) и потом подключает остальной код меню -->
-  <script src="js/boot.js?v=700ce8d8"></script>
+  <script src="js/boot.js?v=024c0158"></script>
 </body>
 </html>

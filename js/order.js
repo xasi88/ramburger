@@ -40,7 +40,7 @@ window.OrderView = (function () {
   function skeleton(side) {
     return `
       ${side ? "" : '<a class="back" href="#menu">' + ico.back + "Меню</a>"}
-      <h1 class="page-title">Ваш заказ</h1>
+      <h2 class="page-title">Ваш заказ</h2>
       <div class="blank" data-empty>
         <div class="blank-art">${window.ICONS.burger}</div>
         <h2>Пока пусто</h2>

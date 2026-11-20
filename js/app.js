@@ -31,7 +31,7 @@
     <a class="back" href="#menu">${ico.back}Меню</a>
     <div class="cafe-hero">
       <span class="cafe-logo">${window.LOGO}</span>
-      <h1>Кафе «${esc(C.name)}»</h1>
+      <h2>Кафе «${esc(C.name)}»</h2>
       <p>${esc(C.tagline)}. Бургеры, шаурма, пицца и роллы.</p>
     </div>
     <div class="rows">
