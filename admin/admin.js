@@ -7,8 +7,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { createUI } from "./ui.js?v=024c0158";
-import { TG, tgStart, tgVhod, tgFoto, tgKopiya, tgZakryt, tgOtkaz, tgZagruzitFoto } from "./tg.js?v=024c0158";
+import { createUI } from "./ui.js?v=ea7a6dfa";
+import { TG, tgStart, tgVhod, tgFoto, tgKopiya, tgZakryt, tgOtkaz, tgZagruzitFoto } from "./tg.js?v=ea7a6dfa";
 
 const L = window.Live;
 const BASE = window.MENU_DATA;
@@ -91,6 +91,13 @@ const ui = createUI({
 
   // Заказ у гостей: ночью, с собой, сёла с ценой, оплата (вид: js/live.js)
   setOrder: (order) => save((cur) => { cur.order = order; }, "Настройки заказа сохранены"),
+  // Статистика (2026-12-03): сводку кладёт бот раз в час (bot/src/statistika.js), читают только админы
+  loadStats: async () => {
+    const s = await getDoc(doc(db, "stats", "rb"));
+    if (!s.exists()) return null;
+    const d = s.data();
+    return { json: d.json, at: d.at && d.at.toDate ? d.at.toDate() : null };
+  },
   // Акция в меню (2026-11-12): баннер у гостей и строка «Акция» в заказе
   setPromo: (promo) => save((cur) => { cur.promo = promo; }, promo.active ? "Акция в меню включена" : "Акция выключена"),
 

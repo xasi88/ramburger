@@ -1,8 +1,9 @@
 // Экраны админки: вход, список блюд по разделам, окно правки блюда, выбор фото, список админов.
 // Данные и запись в базу: admin.js. Здесь только вид и нажатия. Настройки заказа и новые разделы: settings.js.
 
-import { createSettings } from "./settings.js?v=024c0158";
-import { versiiStroka, versiiOkno } from "./versii.js?v=024c0158";
+import { createSettings } from "./settings.js?v=ea7a6dfa";
+import { createStats } from "./stats.js?v=ea7a6dfa";
+import { versiiStroka, versiiOkno } from "./versii.js?v=ea7a6dfa";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -52,6 +53,7 @@ export function createUI(act) {
   }
 
   const settings = createSettings({ openSheet, closeSheet, toast, esc, num, act, get: () => st.menu });
+  const stats = createStats({ openSheet, esc, load: act.loadStats });
 
   // Вход и отказ
   function login(onSignIn) {
@@ -242,7 +244,7 @@ export function createUI(act) {
       if (id === "deleted" && !n && st.filter !== id) return "";
       return `<button type="button" role="tab" aria-selected="${st.filter === id}" data-filter="${id}">${name} <span>${n}</span></button>`;
     }).join("");
-    $("adSet").innerHTML = settings.card(menu.order) + settings.promoCard(menu.promo);
+    $("adSet").innerHTML = settings.card(menu.order) + settings.promoCard(menu.promo) + stats.card();
     // Режим «Порядок»: вкладки и поиск прячутся, видны все блюда, кроме удалённых
     $("adTabs").hidden = $("adSearch").hidden = $("adSet").hidden = st.sort;
     if (st.sort) $("adFresh").hidden = true;

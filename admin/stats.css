@@ -1,0 +1,28 @@
+/* Экран «Статистика» в админке (admin/stats.js). Цвета и шрифты только из переменных css/base.css. */
+.ad-st-open { margin-top: 10px; }
+.ad-st { gap: 14px; }
+.ad-st-periods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ad-st-periods button {
+  min-height: 44px; border: 0; border-radius: 12px; background: var(--tile); color: var(--coal); font: 700 14px/1 var(--body);
+}
+.ad-st-periods button[aria-selected="true"] { background: var(--coal); color: #fff; }
+.ad-st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ad-st-tile { padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); display: grid; gap: 4px; align-content: start; }
+.ad-st-tile small { font-size: 12.5px; font-weight: 600; color: var(--tobacco); }
+.ad-st-tile b { font: 800 22px/1.1 var(--body); font-variant-numeric: tabular-nums; }
+.ad-st-tile em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--tobacco); }
+.ad-st-card { padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); display: grid; gap: 8px; }
+.ad-st-card h3 { font: 800 16px/1.2 var(--body); }
+.ad-st-card > p { font-size: 12.5px; font-weight: 600; color: var(--tobacco); }
+.ad-st-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; font-size: 14px; font-weight: 600; }
+.ad-st-num { font-variant-numeric: tabular-nums; color: var(--tobacco); font-size: 13px; text-align: right; }
+.ad-st-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.ad-st-bar i { display: block; height: 100%; border-radius: 4px; background: var(--mustard); }
+.ad-st-sub { display: block; margin-top: -4px; font-size: 12px; font-weight: 600; color: var(--tobacco); }
+.ad-st-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-st-chips span { padding: 6px 10px; border-radius: 999px; background: var(--coal); color: #fff; font-size: 13px; font-weight: 600; }
+.ad-st-empty { font-size: 14px; font-weight: 600; color: var(--tobacco); }
+.ad-st-hours { height: 72px; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; align-items: end; }
+.ad-st-hours i { display: block; border-radius: 2px 2px 0 0; background: var(--tile); }
+.ad-st-hours i.pik { background: var(--red); }
+.ad-st-hlabels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--tobacco); }
