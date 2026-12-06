@@ -5,10 +5,11 @@
 //
 // Вид правок: { "items": { "<id>": { name, desc, price, options, photo, icon, hidden, off, hit, discount, section, added, deleted } },
 //               "sections": { "<id>": { hidden, title, added } },
-//               "order": { night, pickup, places: [{ name, price }], pay: ["..."] },
+//               "order": { night, pickup, places: [{ name, price }], pay: ["..."], free },
 //               "sort": { "sections": ["<id>", ...], "items": { "<id раздела>": ["<id блюда>", ...] } },
 //               "promo": { active, text, until, percent } }
 // added: блюдо или раздел создан в админке, в data/menu.js его нет. Новый раздел встаёт в конец меню.
+// free: бесплатная доставка от суммы блюд, рублей. 0: доставка всегда по цене села (2026-12-06).
 // deleted: блюдо удалено (админка или бот, 2026-11-08). Гость его не видит, правка остаётся: блюдо можно вернуть.
 // order: заказ у гостя. night: ночью заказы принимаем. pickup: можно забрать самому.
 // price null: цена доставки по тексту noPrice (data/menu.js, у Рамбургера «по тарифу такси»), его нет: «цену скажет кафе».
@@ -44,15 +45,17 @@
 
   // Заказ у гостя: из файла, поверх правки админки
   function orderOf(base, p) {
-    const o = Object.assign({ night: false, pickup: true, places: [], pay: [], noPrice: "" }, copy(base || {}));
+    const o = Object.assign({ night: false, pickup: true, places: [], pay: [], noPrice: "", free: 0 }, copy(base || {}));
     p = p && typeof p === "object" ? p : {};
     if (typeof p.night === "boolean") o.night = p.night;
     if (typeof p.pickup === "boolean") o.pickup = p.pickup;
     if (Array.isArray(p.places)) o.places = p.places;
     if (Array.isArray(p.pay)) o.pay = p.pay;
+    if ("free" in p) o.free = p.free;
     o.places = o.places.filter((x) => x && String(x.name || "").trim()).map((x) => ({ name: String(x.name).trim(), price: fee(x.price) }));
     o.pay = o.pay.map((x) => String(x || "").trim()).filter(Boolean);
     o.noPrice = String(o.noPrice || "").trim() || "цену скажет кафе";
+    o.free = fee(o.free) || 0;
     return o;
   }
 

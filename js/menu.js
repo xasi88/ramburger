@@ -48,6 +48,7 @@ window.MenuView = (function () {
       <p class="terms"><span>${ico.truck}${esc(window.Data.deliveryText())}</span>${window.ORDER.pickup ? `<span>${ico.walk}С собой</span>` : ""}<span>${ico.clock}${C.open}:00 - ${C.close}:00</span></p>`;
 
     promo();
+    again();
     $("groups").innerHTML = M.filter((g) => g.items.length).map(section).join("");
     $("chipsTrack").insertAdjacentHTML("beforeend", sections.map((s) => `<button class="chip" type="button" data-cat="${s.id}">${esc(s.title)}</button>`).join(""));
     document.querySelectorAll("#groups .grid").forEach((grid) => [...grid.children].forEach(observe));
@@ -71,6 +72,33 @@ window.MenuView = (function () {
       try { sessionStorage.setItem("rb-promo", p.text); } catch (e) {}
     });
   }
+
+  // «Повторить прошлый заказ» (2026-12-06): прошлый заказ лежит на телефоне гостя (js/order.js, после «Заказ отправлен? Да»).
+  // Видно, только когда корзина пустая и хоть одно блюдо из прошлого заказа есть в меню.
+  function lastOrder() {
+    let x = null;
+    try { x = JSON.parse(localStorage.getItem(window.OrderView.LAST)); } catch (e) { return null; }
+    if (!x || !Array.isArray(x.items)) return null;
+    const ok = x.items.filter((r) => Array.isArray(r) && typeof r[0] === "string" && Number.isInteger(r[1]) && r[1] > 0 && r[1] < 100 && cart.info(r[0]));
+    return ok.length ? { items: ok, lost: x.items.length - ok.length } : null;
+  }
+  function again() {
+    const el = $("again"), last = cart.count() ? null : lastOrder();
+    el.hidden = !last;
+    if (!last) return;
+    const names = last.items.map(([k, n]) => cart.info(k).name + (n > 1 ? ` × ${n}` : ""));
+    const sum = cart.calc(last.items.map(([k, n]) => ({ info: cart.info(k), qty: n }))).total;
+    el.innerHTML = `<p><b>Ваш прошлый заказ</b><span>${esc(names.join(", "))}</span></p>
+      <button type="button" class="btn btn-main" data-again>${ico.plus}Повторить · ${cart.rub(sum)}</button>`;
+  }
+  $("again").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-again]")) return;
+    const last = lastOrder();
+    if (!last) return;
+    last.items.forEach(([k, n]) => { for (let i = 0; i < n; i++) cart.add(k); });
+    location.hash = "#order";
+    if (last.lost) window.UI.toast("Часть блюд из прошлого заказа уже нет в меню", 4000);
+  });
 
   // Полоса разделов: подложка едет к текущему разделу
   function setupChips() {
@@ -145,5 +173,5 @@ window.MenuView = (function () {
     if (b && openId) { opt = Number(b.dataset.opt); fill(); }
   });
 
-  return { render, card, openDish, fill, openKey: () => openKey, refreshChips: () => window.dispatchEvent(new Event("resize")) };
+  return { render, card, openDish, fill, again, openKey: () => openKey, refreshChips: () => window.dispatchEvent(new Event("resize")) };
 })();

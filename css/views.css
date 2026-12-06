@@ -149,3 +149,19 @@ body.has-cart .install-card { bottom: calc(88px + var(--safe-b)); }
 .inst-steps li { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 12px; font-size: 14.5px; }
 .inst-steps i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--mustard); }
 .inst-steps svg { width: 22px; height: 22px; }
+
+/* Бесплатная доставка от суммы (2026-12-06) */
+.o-free { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--cream); box-shadow: var(--shadow); }
+.o-free[hidden], .o-free p { margin: 0 0 8px; font-size: 14.5px; font-weight: 600; }
+.o-free p b { font-weight: 800; }
+.o-free-bar { display: block; height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.o-free-bar i { display: block; height: 100%; border-radius: 8px; background: var(--mustard); transform-origin: left; transition: transform 0.6s var(--ease); }
+.o-free.done p { color: var(--wa-dark); font-weight: 800; }
+.o-free.done .o-free-bar i { background: var(--wa); }
+.o-note-open { justify-self: start; min-height: 44px; padding: 0 4px; border: 0; background: none; font: 700 14.5px/1 var(--body); color: var(--coal); text-decoration: underline; text-underline-offset: 3px; }
+.o-note-open[hidden], .field[hidden] { display: none; }
+.o-note-open { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.o-note-open.has[aria-expanded="false"] { text-decoration: none; font-weight: 600; color: var(--tobacco); }
+.o-chips small s { opacity: 0.7; margin-right: 4px; }
+.o-label small { display: block; margin-top: 2px; font-weight: 600; color: var(--tobacco); opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) { .o-free-bar i { transition: none; } }

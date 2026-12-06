@@ -12,20 +12,33 @@ window.Zakaz = (function () {
   // Цена не задана: текст кафе (у Рамбургера «по тарифу такси», js/live.js, noPrice)
   const feeOf = (price) => (price === null ? O.noPrice : price ? cart.rub(price) : "бесплатно");
 
+  // Цена доставки в село. null: село не выбрано или цена не задана (по тарифу такси).
+  // Бесплатная доставка от суммы блюд (O.free, 2026-12-06): только в сёла с ценой, сумма уже со скидками.
+  function feeFor(place, food) {
+    if (!place || place.price === null) return null;
+    return O.free > 0 && food >= O.free ? 0 : place.price;
+  }
+  // Сколько блюд добавить до бесплатной доставки. 0: уже бесплатно или порога нет (село по тарифу такси, цена 0).
+  function needFree(place, food) {
+    if (!(O.free > 0) || (place && !(place.price > 0))) return 0;
+    return Math.max(0, O.free - food);
+  }
+
   // Суммы заказа по меню. missing: сколько строк не нашлось (блюда нет в меню, нет в наличии, размер другой).
   // fee: цена доставки, null: цена не задана или село не выбрано. С собой: 0.
   function sums(z) {
     const all = z.items.map(([key, qty]) => ({ key, qty, info: cart.info(key) }));
     const lines = all.filter((l) => l.info);
     const deliv = z.mode === "delivery", place = deliv ? placeOf(z.place) : null;
-    const fee = !deliv ? 0 : place ? place.price : null;
     const sm = cart.calc(lines);
+    const fee = !deliv ? 0 : feeFor(place, sm.total);
     return { lines, missing: all.length - lines.length, sm, deliv, place, fee, total: sm.total + (fee || 0) };
   }
 
   // Текст заказа. x: адрес, время, оплата, пожелания (страница проверки их не знает).
   // short: строки блюд без суммы строки, для длинного заказа. head: первая строка.
   function text(z, x, short, head) {
+    const guest = !!x; // текст от гостя: есть адрес, время, оплата. Без x: страница проверки, адреса нет
     x = x || {};
     const s = sums(z), sm = s.sm;
     const rows = s.lines.map(({ info, qty }, i) => `${i + 1}. ${info.name} × ${qty}` + (short ? "" : ` = ${cart.rub(info.price * qty)}`));
@@ -33,13 +46,16 @@ window.Zakaz = (function () {
     // Акция из админки: кафе сразу видит, что гостю положено по акции
     const pr = D.promo && D.promo();
     if (pr) out.splice(1, 0, `Акция: ${pr.text}`);
-    out.push(`Блюда: ${cart.rub(sm.sum - sm.discount)}`);
+    out.push(`Блюда: ${cart.rub(sm.sum)}`);
+    if (sm.discount > 0) out.push(`Скидка на заказ ${sm.bonus.percent}%: −${cart.rub(sm.discount)}`);
     if (sm.promoCut > 0) out.push(`Скидка по акции ${sm.promoPercent}%: −${cart.rub(sm.promoCut)}`);
-    if (s.deliv) out.push(`Доставка: ${feeOf(s.fee)}`);
+    const gift = s.deliv && s.fee === 0 && s.place && s.place.price > 0;
+    if (s.deliv) out.push(`Доставка: ${feeOf(s.fee)}${gift ? ` (заказ от ${cart.rub(O.free)})` : ""}`);
     out.push(s.deliv && s.fee === null ? `*Итого без доставки: ${cart.rub(s.total)}*` : `*Итого: ${cart.rub(s.total)}*`, "");
     if (s.deliv) {
       out.push(`Получение: доставка${s.place ? `, ${s.place.name}` : ""}`);
-      if (x.addr) out.push(`Адрес: ${x.addr}`);
+      // Адрес необязателен (2026-12-06): гость не написал, кафе спросит в WhatsApp
+      if (guest) out.push(`Адрес: ${x.addr || "напишу в чате"}`);
     } else {
       out.push(`Получение: заберу сам${x.time ? `, ${x.time}` : ""}`);
     }
@@ -89,5 +105,5 @@ window.Zakaz = (function () {
   const base = typeof location !== "undefined" && location.href ? new URL("z/", location.href.split("#")[0]).href : "z/";
   const url = (z) => base + "#" + pack(z);
 
-  return { sums, text, chek, pack, unpack, url, feeOf };
+  return { sums, text, chek, pack, unpack, url, feeOf, feeFor, needFree };
 })();

@@ -1,4 +1,4 @@
-// Админка: настройки заказа у гостей (ночные заказы, «с собой», сёла доставки с ценой, оплата), акция в меню и новые разделы меню.
+// Админка: настройки заказа у гостей (ночные заказы, «с собой», сёла доставки с ценой, оплата, бесплатная доставка от суммы), акция в меню и новые разделы меню.
 // Вид настроек: js/live.js (order, sections). Запись в базу: admin.js (setOrder, addSection, removeSection).
 // Экраны блюд и общий список: ui.js. Отсюда он берёт только кнопку настроек и форму нового раздела.
 
@@ -14,7 +14,7 @@ export function createSettings(h) {
     `с собой ${o.pickup ? "можно" : "нельзя"}`,
     `сёл: ${o.places.length}`,
     `оплата: ${o.pay.length ? o.pay.length + " вида" : "не спрашиваем"}`,
-  ].join(" · ");
+  ].concat(o.free ? [`доставка бесплатно от ${o.free} ₽`] : []).join(" · ");
 
   // Кнопка на главном экране
   function card(o) {
@@ -101,6 +101,13 @@ export function createSettings(h) {
         <small class="ad-set-hint">Цена пустая: гость увидит «${esc(h.get().order.noPrice)}». Цена 0: доставка бесплатная.</small>
         <button type="button" class="ad-link" data-pladd>Ещё село</button>
       </div>
+      <div class="ad-sws">
+        <button type="button" class="ad-sw ad-sw-row${ed.freeOn ? " on" : ""}" role="switch" aria-checked="${!!ed.freeOn}" data-freesw><i></i><span><b>Бесплатная доставка от суммы</b><small>Выключено: доставка всегда по цене села. Включено: заказ от нужной суммы везут бесплатно в сёла с ценой.</small></span></button>
+      </div>
+      <label class="ad-f" ${ed.freeOn ? "" : "hidden"}><span>Сумма блюд для бесплатной доставки</span>
+        <div class="ad-price"><input id="adFree" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="${ed.free || ""}" placeholder="Например, 2000" aria-label="Сумма блюд для бесплатной доставки, рублей"><span>₽</span></div>
+        <small class="ad-set-hint">Гость видит в корзине «Добавьте ещё 400 ₽, и она бесплатно».</small>
+      </label>
       <div class="ad-f"><span>Оплата</span>
         ${ed.pay.map((x, i) => `<div class="ad-opt">
           <input data-payname="${i}" value="${esc(x)}" placeholder="Например, наличными при получении" maxlength="40" aria-label="Способ оплаты">
@@ -124,6 +131,8 @@ export function createSettings(h) {
       return { name: clean(document.querySelector(`[data-plname="${i}"]`).value), price: v === "" ? null : h.num(v) };
     });
     ed.pay = ed.pay.map((x, i) => clean(document.querySelector(`[data-payname="${i}"]`).value));
+    const free = $("adFree").value.trim();
+    ed.free = free === "" ? 0 : h.num(free);
     return ed;
   }
 
@@ -133,8 +142,11 @@ export function createSettings(h) {
     const places = e.places.filter((p) => p.name), pay = e.pay.filter(Boolean);
     if (twice(places.map((p) => p.name))) return h.toast("Два села с одним названием");
     if (twice(pay)) return h.toast("Два одинаковых способа оплаты");
+    // Выключено: порог 0. Включено: сумма обязательна, иначе гость увидит «бесплатно» на любой заказ
+    const free = e.freeOn ? e.free : 0;
+    if (e.freeOn && !(free > 0 && free <= 99999)) { $("adFree").focus(); return h.toast("Впишите сумму для бесплатной доставки"); }
     btn.disabled = true;
-    const ok = await h.act.setOrder({ night: !!e.night, pickup: !!e.pickup, places, pay });
+    const ok = await h.act.setOrder({ night: !!e.night, pickup: !!e.pickup, places, pay, free });
     btn.disabled = false;
     if (ok) { ed = null; h.closeSheet(); }
   }
@@ -153,7 +165,7 @@ export function createSettings(h) {
       if (d.promosw !== undefined) { pe.active = !pe.active; t.classList.toggle("on", pe.active); t.setAttribute("aria-checked", pe.active); return; }
       if (d.promosave !== undefined) return savePromo(t);
     }
-    if (d.setopen !== undefined) { ed = JSON.parse(JSON.stringify(h.get().order)); return draw(); }
+    if (d.setopen !== undefined) { ed = JSON.parse(JSON.stringify(h.get().order)); ed.freeOn = ed.free > 0; return draw(); }
     // Удалить можно только раздел из админки и только пустой: блюда сначала переносят
     if (d.delsec) {
       const g = h.get().menu.find((x) => x.id === d.delsec);
@@ -167,6 +179,8 @@ export function createSettings(h) {
       t.classList.toggle("on", ed[d.setsw]); t.setAttribute("aria-checked", ed[d.setsw]);
       return;
     }
+    // Переключатель бесплатной доставки: поле суммы видно, только когда включено
+    if (d.freesw !== undefined) { read(); ed.freeOn = !ed.freeOn; draw(); if (ed.freeOn) $("adFree").focus(); return; }
     if (d.pladd !== undefined) { read(); ed.places.push({ name: "", price: null }); draw(); return focusLast("[data-plname]"); }
     if (d.pldel) { read(); ed.places.splice(Number(d.pldel), 1); return draw(); }
     if (d.payadd !== undefined) { read(); ed.pay.push(""); draw(); return focusLast("[data-payname]"); }

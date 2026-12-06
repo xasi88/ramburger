@@ -2,6 +2,8 @@
 // Один и тот же заказ показан на экране «Заказ» и в боковой панели большого экрана.
 // Текст для WhatsApp собран так, чтобы менеджер кафе сразу видел блюда, размеры, сумму, село, адрес и оплату.
 // Сёла с ценой доставки, оплату, «с собой» и ночные заказы Ильяс меняет в админке (window.ORDER, вид в js/live.js).
+// Чтобы заказ шёл в 2-3 нажатия (2026-12-06): поля помнит телефон, адрес необязателен, пожелания за кнопкой.
+// Средний чек: полоска «Ещё N ₽, и доставка бесплатно». Ряд «Добавить к заказу» убран (решение автора 2026-12-06): лишний.
 
 window.OrderView = (function () {
   const { esc, ico, art, ctl, toast, countTo } = window.UI;
@@ -11,23 +13,32 @@ window.OrderView = (function () {
   const one = (list, name) => (list.length === 1 ? name(list[0]) : "");
   // sent: гость нажал «Отправить заказ», ждём ответа «Заказ отправлен?» (2026-11-14, против двойных заказов)
   const state = { mode: "delivery", place: one(O.places, (p) => p.name), pay: one(O.pay, (x) => x), time: "", addr: "", note: "", sent: false };
-  // Поля заказа живут в памяти вкладки (sessionStorage): меню открылось заново после правок кафе (js/boot.js),
-  // а село, адрес и пожелания остались. Это память телефона гостя: в сеть и в Метрику она не уходит.
-  const FORM = "ramburger-order";
+  // Поля заказа живут в памяти телефона гостя (localStorage, 2026-12-06; раньше память вкладки):
+  // второй заказ без ввода, село, адрес и оплата уже стоят. В сеть и в Метрику эта память не уходит.
+  const FORM = "ramburger-order", OLD = 12 * 3600 * 1000;
+  let typedAt = 0; // когда гость последний раз писал в поля: от этого времени считаем 12 часов
+  const LAST = "ramburger-last"; // прошлый заказ для кнопки «Повторить» (js/menu.js)
+  const store = (k) => { try { return JSON.parse(localStorage.getItem(k) || sessionStorage.getItem(k)); } catch (e) { return null; } };
   try {
-    const s = JSON.parse(sessionStorage.getItem(FORM)) || {};
+    const s = store(FORM) || {};
     if (MODES.some(([m]) => m === s.mode)) state.mode = s.mode;
     if (O.places.some((p) => p.name === s.place)) state.place = s.place;
     if (O.pay.includes(s.pay)) state.pay = s.pay;
-    ["time", "addr", "note"].forEach((f) => { if (typeof s[f] === "string") state[f] = s[f].slice(0, 140); });
+    // Время «с собой» и пожелание живут 12 часов: через неделю старое «без лука» не уйдёт в новый заказ молча
+    const fresh = typeof s.at === "number" && Date.now() - s.at < OLD;
+    if (fresh) typedAt = s.at;
+    ["time", "addr", "note"].forEach((f) => { if (typeof s[f] === "string" && (f === "addr" || fresh)) state[f] = s[f].slice(0, 140); });
     state.sent = s.sent === true;
   } catch (e) { /* нет памяти вкладки: поля пустые, как раньше */ }
-  const keep = () => { try { sessionStorage.setItem(FORM, JSON.stringify(state)); } catch (e) { /* не страшно */ } };
+  const keep = () => { try { localStorage.setItem(FORM, JSON.stringify(Object.assign({ at: typedAt }, state))); } catch (e) { /* не страшно */ } };
+  // Пожелание за кнопкой: меньше полей на экране. Кнопка открывает и сворачивает поле (2026-12-06).
+  // Свёрнутое пожелание всё равно уходит в заказ, поэтому кнопка показывает его текст.
+  let noteOpen = false;
   const CLOSED = `Сейчас заказы не принимаем. Откроемся в ${C.open}:00, корзина сохранится.`;
   const mounts = [];
 
-  function field(f, label, ph, extra) {
-    return `<label class="field" data-for="${f}"><span class="o-label">${label}</span><input data-f="${f}" placeholder="${ph}" ${extra || ""}></label>`;
+  function field(f, label, ph, extra, note) {
+    return `<label class="field" data-for="${f}"><span class="o-label">${label}${note ? ` <small>${note}</small>` : ""}</span><input data-f="${f}" placeholder="${ph}" ${extra || ""}></label>`;
   }
   // Выбор одного из списка: село, оплата
   function chips(kind, label, list) {
@@ -49,19 +60,22 @@ window.OrderView = (function () {
       </div>
       <div data-full hidden>
         <ul class="o-list" data-list></ul>
+        <div class="o-free" data-free hidden><p data-free-text></p><span class="o-free-bar"><i data-free-bar></i></span></div>
         <div class="o-section">
           ${MODES.length > 1 ? `<span class="o-label">Как получить</span>
           <div class="seg" role="radiogroup" aria-label="Как получить"><span class="seg-pill"></span>
             ${MODES.map(([m, t, i]) => `<button type="button" role="radio" data-mode="${m}" aria-checked="false">${i}${t}</button>`).join("")}
           </div>` : ""}
           ${O.places.length ? chips("place", "Куда привезти", O.places.map((p) => [p.name, feeOf(p.price)])) : ""}
-          ${field("addr", "Адрес доставки", "Улица, дом, ориентир", 'autocomplete="street-address" maxlength="120"')}
+          ${field("addr", "Адрес доставки", "Улица, дом, ориентир", 'autocomplete="street-address" maxlength="120"', "можно не писать, кафе спросит в WhatsApp")}
           ${field("time", "Когда заберёте", "Например, через 30 минут", 'maxlength="60"')}
           ${O.pay.length ? chips("pay", "Оплата", O.pay.map((x) => [x, ""])) : ""}
+          <button type="button" class="o-note-open" data-note-open aria-expanded="false"><span data-note-btn></span></button>
           ${field("note", "Пожелания", "Например, без лука, соус острый", 'maxlength="140"')}
         </div>
         <div class="o-sums">
           <span>Блюда</span><b data-sum></b>
+          <span data-bonus-name hidden></span><b class="o-promo-cut" data-bonus-cut hidden></b>
           <span data-promo-name hidden></span><b class="o-promo-cut" data-promo-cut hidden></b>
           <span data-fee-name>Доставка</span><b data-fee></b>
         </div>
@@ -69,7 +83,7 @@ window.OrderView = (function () {
         <p class="o-total-note" data-total-note hidden></p>
         <p class="o-closed" data-closed hidden>${CLOSED}</p>
         <a class="btn btn-wa btn-wide" data-send target="_blank" rel="noopener">${ico.wa}Отправить заказ в WhatsApp</a>
-        <p class="o-hint" data-hint>Откроется WhatsApp кафе с готовым заказом и суммой. Останется нажать «Отправить». Текст заказа не меняйте: кафе сверяет его с меню. Хотите добавить что-то: напишите отдельным сообщением.</p>
+        <p class="o-hint" data-hint>Откроется WhatsApp кафе с готовым заказом. Нажмите «Отправить», текст не меняйте. Добавить что-то: отдельным сообщением.</p>
         <div class="o-sent" data-sent hidden>
           <b>Заказ отправлен?</b>
           <p>Если вы отправили сообщение в WhatsApp, корзину можно очистить.</p>
@@ -92,11 +106,7 @@ window.OrderView = (function () {
     if (!D.canOrder()) return CLOSED;
     if (state.mode === "delivery") {
       if (O.places.length && !placeOf()) { shake(el.querySelector('[data-for="place"]')); return "Выберите село"; }
-      if (!state.addr.trim()) {
-        const input = el.querySelector('[data-f="addr"]');
-        shake(input); input.focus();
-        return "Напишите адрес доставки";
-      }
+      // Адрес необязателен (решение автора 2026-12-06): писать люди не любят, кафе спросит в WhatsApp
     }
     if (O.pay.length && !state.pay) { shake(el.querySelector('[data-for="pay"]')); return "Выберите оплату"; }
     return "";
@@ -116,8 +126,19 @@ window.OrderView = (function () {
         update();
         return;
       }
+      if (e.target.closest("[data-note-open]")) {
+        noteOpen = !noteOpen; update();
+        const x = el.querySelector('[data-f="note"]');
+        if (noteOpen && x) x.focus();
+        return;
+      }
       if (e.target.closest("[data-clear]")) { cart.clear(); toast("Заказ очищен"); return; }
-      if (e.target.closest("[data-sent-yes]")) { state.note = ""; state.time = ""; cart.clear(); toast("Корзина очищена. Спасибо за заказ!"); return; }
+      if (e.target.closest("[data-sent-yes]")) {
+        remember();
+        state.note = ""; state.time = ""; noteOpen = false;
+        cart.clear(); toast("Корзина очищена. Спасибо за заказ!");
+        return;
+      }
       if (e.target.closest("[data-sent-no]")) { asked(false); return; }
       const send = e.target.closest("[data-send]");
       if (!send) return;
@@ -131,6 +152,7 @@ window.OrderView = (function () {
       const f = e.target.dataset.f;
       if (!f) return;
       state[f] = e.target.value;
+      typedAt = Date.now();
       e.target.classList.remove("invalid");
       mounts.forEach((m) => { const x = m.querySelector(`[data-f="${f}"]`); if (x !== e.target) x.value = state[f]; });
       link();
@@ -142,10 +164,19 @@ window.OrderView = (function () {
   const placeOf = () => O.places.find((p) => p.name === state.place);
   function fee() {
     if (state.mode !== "delivery") return 0;
-    const p = placeOf();
-    return p ? p.price : null;
+    return window.Zakaz.feeFor(placeOf(), cart.summary().total);
   }
   const total = () => cart.summary().total + (fee() || 0);
+  // Текст полоски бесплатной доставки: сколько стоит сейчас и сколько осталось до бесплатной
+  function freeText(place, need) {
+    const from = cart.rub(O.free);
+    if (!need) return `Доставка бесплатно: заказ от ${from}`;
+    const more = `ещё <b>${cart.rub(need)}</b>`;
+    if (place) return `Доставка ${esc(cart.rub(place.price))}. Добавьте ${more}, и она бесплатно`;
+    const paid = O.places.filter((p) => p.price > 0).map((p) => p.name);
+    const where = paid.length && paid.length < O.places.length && paid.length <= 3 ? ` в ${paid.slice(0, -1).join(", ")}${paid.length > 1 ? " и " : ""}${paid[paid.length - 1]}` : "";
+    return `Доставка${esc(where)} бесплатно от ${from}. Осталось ${more}`;
+  }
   const feeText = () => (fee() === null && O.places.length && !placeOf() ? "выберите село" : feeOf(fee()));
 
   // Текст заказа и ссылку проверки в его конце собирает js/zakaz.js: тот же код считает заказ на странице проверки.
@@ -166,8 +197,18 @@ window.OrderView = (function () {
     mounts.forEach((m) => { m.querySelector("[data-send]").href = href; });
   }
 
+  // Прошлый заказ на телефоне гостя: блюда и количество, для кнопки «Повторить» в меню
+  function remember() {
+    const items = cart.lines().map((l) => [l.key, l.qty]);
+    if (!items.length) return;
+    try { localStorage.setItem(LAST, JSON.stringify({ items, at: Date.now() })); } catch (e) { /* не страшно */ }
+  }
+
   function update() {
     const lines = cart.lines(), open = D.canOrder(), deliv = state.mode === "delivery", f = fee();
+    const food = cart.summary().total, place = placeOf(), need = deliv ? window.Zakaz.needFree(place, food) : 0;
+    // Полоска только там, где порог что-то даёт: есть сёла с ценой, а выбранное село с ценой
+    const freeShown = deliv && O.free > 0 && O.places.some((p) => p.price > 0) && (!place || place.price > 0) && lines.length > 0;
     if (!lines.length) state.sent = false;
     const idx = MODES.findIndex(([m]) => m === state.mode);
     mounts.forEach((el) => {
@@ -178,8 +219,20 @@ window.OrderView = (function () {
         <li class="o-line"><span class="art">${art(info.art)}</span>
           <div><b>${esc(info.name)}</b><span>${cart.rub(info.price)} × ${qty} = ${cart.rub(info.price * qty)}</span></div>
           <span data-ctl="${key}">${ctl(key)}</span></li>`).join("");
+      // Полоска бесплатной доставки: сколько осталось и сколько уже набрано
+      q("[data-free]").hidden = !freeShown;
+      if (freeShown) {
+        q("[data-free]").classList.toggle("done", need === 0);
+        q("[data-free-text]").innerHTML = freeText(place, need);
+        q("[data-free-bar]").style.transform = `scaleX(${Math.min(1, food / O.free)})`;
+      }
       const sm = cart.summary();
-      countTo(q("[data-sum]"), sm.sum - sm.discount, cart.rub);
+      countTo(q("[data-sum]"), sm.sum, cart.rub);
+      q("[data-bonus-name]").hidden = q("[data-bonus-cut]").hidden = !(sm.discount > 0);
+      if (sm.discount > 0) {
+        q("[data-bonus-name]").textContent = `Скидка на заказ ${sm.bonus.percent}%`;
+        q("[data-bonus-cut]").textContent = "−" + cart.rub(sm.discount);
+      }
       q("[data-promo-name]").hidden = q("[data-promo-cut]").hidden = !(sm.promoCut > 0);
       q("[data-promo-name]").textContent = `Скидка по акции ${sm.promoPercent}%`;
       q("[data-promo-cut]").textContent = "−" + cart.rub(sm.promoCut);
@@ -193,9 +246,19 @@ window.OrderView = (function () {
       if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
       q('[data-for="time"]').hidden = deliv;
       q('[data-for="addr"]').hidden = !deliv;
+      q('[data-for="note"]').hidden = !noteOpen;
+      const nb = q("[data-note-open]"), nt = state.note.trim();
+      nb.setAttribute("aria-expanded", String(noteOpen));
+      nb.classList.toggle("has", !!nt);
+      q("[data-note-btn]").textContent = noteOpen ? "Свернуть пожелание" : nt ? `Пожелание: ${nt.length > 40 ? nt.slice(0, 40) + "…" : nt}` : "+ Пожелание к заказу";
       const places = q('[data-for="place"]');
       if (places) places.hidden = !deliv;
-      el.querySelectorAll("[data-place]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.place === state.place)));
+      el.querySelectorAll("[data-place]").forEach((b) => {
+        b.setAttribute("aria-checked", String(b.dataset.place === state.place));
+        // Цена села с учётом бесплатной доставки: на кнопке то же, что в сумме ниже
+        const p = O.places.find((x) => x.name === b.dataset.place), now = p && window.Zakaz.feeFor(p, food), sub = b.querySelector("small");
+        if (p && sub) sub.innerHTML = p.price > 0 && now === 0 ? `<s>${cart.rub(p.price)}</s> бесплатно` : esc(feeOf(p.price));
+      });
       el.querySelectorAll("[data-pay]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.pay === state.pay)));
       // Кафе закрыто и ночью заказы не принимают: кнопка серая, рядом объяснение
       q("[data-closed]").hidden = open;
@@ -214,5 +277,5 @@ window.OrderView = (function () {
 
   function asked(v) { state.sent = v && cart.lines().length > 0; update(); }
 
-  return { mount, update, message, total, asked };
+  return { mount, update, message, total, asked, LAST };
 })();

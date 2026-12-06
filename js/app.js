@@ -135,6 +135,7 @@
     });
     if (Menu.openKey() && $("sheet").classList.contains("open")) Menu.fill();
     syncBar();
+    Menu.again();
     Order.update();
   }
   cart.onChange(sync);

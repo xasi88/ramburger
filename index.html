@@ -43,13 +43,13 @@
 
   <!-- Правки админки: запрос к базе уходит сразу, пока грузится страница -->
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-  <script src="js/live.js?v=ea7a6dfa" data-early></script>
+  <script src="js/live.js?v=31220174" data-early></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=ea7a6dfa">
-  <link rel="stylesheet" href="css/menu.css?v=ea7a6dfa">
-  <link rel="stylesheet" href="css/views.css?v=ea7a6dfa">
+  <link rel="stylesheet" href="css/base.css?v=31220174">
+  <link rel="stylesheet" href="css/menu.css?v=31220174">
+  <link rel="stylesheet" href="css/views.css?v=31220174">
 </head>
 <body>
   <noscript>
@@ -74,6 +74,7 @@
       <div class="menu-layout">
         <div class="menu-main">
           <div class="promo" id="promo" hidden></div>
+          <div class="again" id="again" hidden></div>
           <div class="intro" id="intro">
           <!-- intro-tekstom -->
           <h1 class="intro-title">Кафе «Рамбургер» в Валерике: меню и заказ в WhatsApp</h1>
@@ -97,7 +98,7 @@
           </section>
           <section class="group" id="g-sushi" aria-labelledby="h-sushi">
             <div class="group-head"><h2 id="h-sushi">Суши</h2></div>
-            <ul class="menu-tekst"><li><span>Красный дракон</span><b>330 ₽</b></li><li><span>Сэндвич ролл</span><b>330 ₽</b></li><li><span>Горячий шик</span><b>300 ₽</b></li><li><span>Бешеный лосось</span><b>300 ₽</b></li><li><span>Сырный ролл</span><b>330 ₽</b></li><li><span>Гора Фудзи</span><b>330 ₽</b></li><li><span>Ролл-Тайфун</span><b>330 ₽</b></li><li><span>Филадельфия</span><b>330 ₽</b></li><li><span>Калифорния с лососем</span><b>300 ₽</b></li><li><span>Канада</span><b>300 ₽</b></li><li><span>Ролл с креветкой</span><b>240 ₽</b></li><li><span>Гора Фудзияма</span><b>330 ₽</b></li><li><span>Мексиканец темпура</span><b>330 ₽</b></li><li><span>Оазис</span><b>330 ₽</b></li><li><span>Бешеный лосось в темпуре</span><b>300 ₽</b></li><li><span>Сырная Канада</span><b>330 ₽</b></li><li><span>Цезарь</span><b>330 ₽</b></li><li><span>Мексиканец</span><b>330 ₽</b></li><li><span>Канада</span><b>300 ₽</b></li><li><span>Ночная колифорния</span><b>330 ₽</b></li><li><span>Дикий лосось</span><b>300 ₽</b></li><li><span>Цунами</span><b>300 ₽</b></li><li><span>Ролл с лососем</span><b>240 ₽</b></li><li><span>Спринг ролл</span><b>330 ₽</b></li><li><span>Замеченный ролл</span><b>330 ₽</b></li></ul>
+            <ul class="menu-tekst"><li><span>Красный дракон</span><b>330 ₽</b></li><li><span>Сэндвич ролл</span><b>330 ₽</b></li><li><span>Горячий шик</span><b>300 ₽</b></li><li><span>Бешеный лосось</span><b>300 ₽</b></li><li><span>Сырный ролл</span><b>330 ₽</b></li><li><span>Гора Фудзи</span><b>330 ₽</b></li><li><span>Ролл-Тайфун</span><b>330 ₽</b></li><li><span>Филадельфия</span><b>330 ₽</b></li><li><span>Калифорния с лососем</span><b>300 ₽</b></li><li><span>Канада</span><b>300 ₽</b></li><li><span>Ролл с креветкой</span><b>240 ₽</b></li><li><span>Гора Фудзияма</span><b>330 ₽</b></li><li><span>Мексиканец темпура</span><b>330 ₽</b></li><li><span>Оазис</span><b>330 ₽</b></li><li><span>Бешеный лосось в темпуре</span><b>300 ₽</b></li><li><span>Сырная Канада</span><b>330 ₽</b></li><li><span>Цезарь</span><b>330 ₽</b></li><li><span>Мексиканец</span><b>330 ₽</b></li><li><span>Канада</span><b>300 ₽</b></li><li><span>Ночная колифорния</span><b>330 ₽</b></li><li><span>Дикий лосось</span><b>300 ₽</b></li><li><span>Цунами</span><b>300 ₽</b></li><li><span>Ролл с лососем</span><b>240 ₽</b></li><li><span>Спринг ролл</span><b>330 ₽</b></li><li><span>Запеченный ролл</span><b>330 ₽</b></li></ul>
           </section>
           <section class="group" id="g-snacks" aria-labelledby="h-snacks">
             <div class="group-head"><h2 id="h-snacks">Закуски</h2></div>
@@ -109,7 +110,7 @@
           </section>
           <section class="group" id="g-hot" aria-labelledby="h-hot">
             <div class="group-head"><h2 id="h-hot">Горячее</h2></div>
-            <ul class="menu-tekst"><li><span>Сырная тортилья салатом</span><b>350 ₽</b></li><li><span>Мексиканец</span><b>350 ₽</b></li><li><span>Гиро</span><b>350 ₽</b></li><li><span>Чикен-слайс на мангале</span><b>380 ₽</b></li><li><span>Люля<small>Люля, лук с уксусом, лаваш. Острый и белый соусы в комплекте.</small></span><b>550 ₽</b></li><li><span>Комбо 3</span><b>430 ₽</b></li><li><span>Комбо 2</span><b>430 ₽</b></li><li><span>Комбо 4</span><b>430 ₽</b></li><li><span>Комбо 1</span><b>430 ₽</b></li><li><span>Комбо 5</span><b>430 ₽</b></li><li><span>Гиро с крыльями</span><b>400 ₽</b></li></ul>
+            <ul class="menu-tekst"><li><span>Сырная тортилья салатом</span><b>350 ₽</b></li><li><span>Мексиканец</span><b>350 ₽</b></li><li><span>Гиро</span><b>350 ₽</b></li><li><span>Чикен-слайс на мангале</span><b>380 ₽</b></li><li><span>Люля<small>Люля, лук с уксусом, лаваш. Острый и белый соусы в комплекте.</small></span><b>500 ₽</b></li><li><span>Комбо 3</span><b>430 ₽</b></li><li><span>Комбо 2</span><b>430 ₽</b></li><li><span>Комбо 4</span><b>430 ₽</b></li><li><span>Комбо 1</span><b>430 ₽</b></li><li><span>Комбо 5</span><b>430 ₽</b></li><li><span>Гиро с крыльями</span><b>400 ₽</b></li></ul>
           </section>
           <section class="group" id="g-salads" aria-labelledby="h-salads">
             <div class="group-head"><h2 id="h-salads">Салаты</h2></div>
@@ -177,10 +178,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <span class="flyer" id="flyer" aria-hidden="true"></span>
 
-  <script src="data/menu.js?v=ea7a6dfa"></script>
+  <script src="data/menu.js?v=31220174"></script>
   <!-- Запасная копия правок кафе: меню берёт её, когда база не ответила (js/boot.js) -->
-  <script src="data/zapas.js?v=ea7a6dfa"></script>
+  <script src="data/zapas.js?v=31220174"></script>
   <!-- boot.js ждёт правки админки из базы (js/live.js в head) и потом подключает остальной код меню -->
-  <script src="js/boot.js?v=ea7a6dfa"></script>
+  <script src="js/boot.js?v=31220174"></script>
 </body>
 </html>
