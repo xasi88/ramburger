@@ -3,7 +3,7 @@
 // Текст для WhatsApp собран так, чтобы менеджер кафе сразу видел блюда, размеры, сумму, село, адрес и оплату.
 // Сёла с ценой доставки, оплату, «с собой» и ночные заказы Ильяс меняет в админке (window.ORDER, вид в js/live.js).
 // Чтобы заказ шёл в 2-3 нажатия (2026-12-06): поля помнит телефон, адрес необязателен, пожелания за кнопкой.
-// Средний чек: полоска «Ещё N ₽, и доставка бесплатно». Ряд «Добавить к заказу» убран (решение автора 2026-12-06): лишний.
+// Средний чек: полоска «Ещё N ₽, и доставка бесплатно» или «…и Кола в подарок» (подарок 2026-12-06, видна ближняя цель). Ряд «Добавить к заказу» убран (решение автора 2026-12-06): лишний.
 
 window.OrderView = (function () {
   const { esc, ico, art, ctl, toast, countTo } = window.UI;
@@ -177,6 +177,27 @@ window.OrderView = (function () {
     const where = paid.length && paid.length < O.places.length && paid.length <= 3 ? ` в ${paid.slice(0, -1).join(", ")}${paid.length > 1 ? " и " : ""}${paid[paid.length - 1]}` : "";
     return `Доставка${esc(where)} бесплатно от ${from}. Осталось ${more}`;
   }
+  // Полоска среднего чека: бесплатная доставка и подарок к заказу. Видна одна, ближняя цель (решение автора 2026-12-06).
+  // Все цели набраны: полоска зелёная и говорит, что гость уже получил.
+  function goal(food, place, freeOn, needF) {
+    const g = D.gift(), aims = [];
+    if (freeOn) aims.push({ need: needF, from: O.free, text: freeText(place, needF) });
+    if (g) {
+      const n = window.Zakaz.needGift(food);
+      aims.push({ need: n, from: g.from, gift: true, text: n ? `Добавьте ещё <b>${cart.rub(n)}</b>, и ${esc(g.name)} в подарок` : `${esc(g.name)} в подарок: заказ от ${cart.rub(g.from)}` });
+    }
+    if (!aims.length) return null;
+    const open = aims.filter((a) => a.need > 0).sort((a, b) => a.need - b.need)[0];
+    if (open) return { text: open.text, part: food / open.from, done: false };
+    return { text: aims.length > 1 ? `Доставка бесплатно и ${esc(g.name)} в подарок` : aims[0].text, part: 1, done: true };
+  }
+  // Цель полоски сейчас. Бесплатная доставка в ней только там, где порог что-то даёт: есть сёла с ценой, а выбранное село с ценой
+  function aimNow() {
+    if (!cart.lines().length) return null;
+    const deliv = state.mode === "delivery", food = cart.summary().total, place = placeOf();
+    const freeOn = deliv && O.free > 0 && O.places.some((p) => p.price > 0) && (!place || place.price > 0);
+    return goal(food, place, freeOn, deliv ? window.Zakaz.needFree(place, food) : 0);
+  }
   const feeText = () => (fee() === null && O.places.length && !placeOf() ? "выберите село" : feeOf(fee()));
 
   // Текст заказа и ссылку проверки в его конце собирает js/zakaz.js: тот же код считает заказ на странице проверки.
@@ -206,9 +227,7 @@ window.OrderView = (function () {
 
   function update() {
     const lines = cart.lines(), open = D.canOrder(), deliv = state.mode === "delivery", f = fee();
-    const food = cart.summary().total, place = placeOf(), need = deliv ? window.Zakaz.needFree(place, food) : 0;
-    // Полоска только там, где порог что-то даёт: есть сёла с ценой, а выбранное село с ценой
-    const freeShown = deliv && O.free > 0 && O.places.some((p) => p.price > 0) && (!place || place.price > 0) && lines.length > 0;
+    const food = cart.summary().total, aim = aimNow(), gift = lines.length ? window.Zakaz.giftFor(food) : null;
     if (!lines.length) state.sent = false;
     const idx = MODES.findIndex(([m]) => m === state.mode);
     mounts.forEach((el) => {
@@ -218,13 +237,16 @@ window.OrderView = (function () {
       q("[data-list]").innerHTML = lines.map(({ key, info, qty }) => `
         <li class="o-line"><span class="art">${art(info.art)}</span>
           <div><b>${esc(info.name)}</b><span>${cart.rub(info.price)} × ${qty} = ${cart.rub(info.price * qty)}</span></div>
-          <span data-ctl="${key}">${ctl(key)}</span></li>`).join("");
-      // Полоска бесплатной доставки: сколько осталось и сколько уже набрано
-      q("[data-free]").hidden = !freeShown;
-      if (freeShown) {
-        q("[data-free]").classList.toggle("done", need === 0);
-        q("[data-free-text]").innerHTML = freeText(place, need);
-        q("[data-free-bar]").style.transform = `scaleX(${Math.min(1, food / O.free)})`;
+          <span data-ctl="${key}">${ctl(key)}</span></li>`).join("")
+        // Подарок к заказу: строка под блюдами, когда сумма набрана
+        + (gift ? `<li class="o-line o-gift"><span class="art">${art(gift.item)}</span>
+          <div><b>${esc(gift.name)}</b><span>Подарок к заказу от ${cart.rub(gift.from)}</span></div><b class="o-gift-tag">Подарок</b></li>` : "");
+      // Полоска среднего чека: сколько осталось до ближней цели и сколько уже набрано
+      q("[data-free]").hidden = !aim;
+      if (aim) {
+        q("[data-free]").classList.toggle("done", aim.done);
+        q("[data-free-text]").innerHTML = aim.text;
+        q("[data-free-bar]").style.transform = `scaleX(${Math.min(1, aim.part)})`;
       }
       const sm = cart.summary();
       countTo(q("[data-sum]"), sm.sum, cart.rub);
@@ -277,5 +299,5 @@ window.OrderView = (function () {
 
   function asked(v) { state.sent = v && cart.lines().length > 0; update(); }
 
-  return { mount, update, message, total, asked, LAST };
+  return { mount, update, message, total, asked, aimNow, LAST };
 })();

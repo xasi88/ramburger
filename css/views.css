@@ -158,6 +158,9 @@ body.has-cart .install-card { bottom: calc(88px + var(--safe-b)); }
 .o-free-bar i { display: block; height: 100%; border-radius: 8px; background: var(--mustard); transform-origin: left; transition: transform 0.6s var(--ease); }
 .o-free.done p { color: var(--wa-dark); font-weight: 800; }
 .o-free.done .o-free-bar i { background: var(--wa); }
+/* Подарок к заказу: строка под блюдами, метка вместо кнопок количества */
+.o-gift { outline: 2px dashed var(--mustard); outline-offset: -2px; }
+.o-gift-tag { justify-self: end; padding: 6px 12px; border-radius: 999px; background: var(--mustard); color: var(--coal); font-size: 13px; font-weight: 800; }
 .o-note-open { justify-self: start; min-height: 44px; padding: 0 4px; border: 0; background: none; font: 700 14.5px/1 var(--body); color: var(--coal); text-decoration: underline; text-underline-offset: 3px; }
 .o-note-open[hidden], .field[hidden] { display: none; }
 .o-note-open { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }

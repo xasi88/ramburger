@@ -5,6 +5,7 @@
 // Комбо со своей ценой из нескольких блюд (promos.combos) у кафе нет: корзина их понимает.
 // Заказ у гостя (ночью, с собой, сёла, оплата): window.ORDER, вид в js/live.js.
 // Акция в меню из админки (2026-11-12): Data.promo(), баннер в js/menu.js, строка в заказе в js/order.js.
+// Подарок к заказу от суммы (2026-12-06): Data.gift(), расчёт в js/zakaz.js, полоска и строка в js/order.js.
 
 (function () {
   const src = window.MENU_DATA;
@@ -32,6 +33,21 @@
 
   const dish = {};
   shown.forEach((g) => g.items.forEach((it) => { dish[it.id] = it; }));
+  // Все блюда меню, и скрытые тоже: подарком может быть соус или напиток, которого нет в меню
+  const all = {};
+  src.menu.forEach((g) => g.items.forEach((it) => { all[it.id] = it; }));
+
+  // Подарок к заказу (2026-12-06): { key, from, name, item } или null.
+  // Подарка нет: выключен, блюда нет, оно удалено, без названия или «нет в наличии», размер другой.
+  function gift() {
+    const g = O.gift;
+    if (!g || !(g.from > 0) || !g.key) return null;
+    const [id, o] = g.key.split("@"), it = all[id];
+    if (!it || it.off || it.deleted || !String(it.name || "").trim()) return null;
+    const opts = it.options && it.options.length;
+    if (opts ? !it.options[o] : o !== undefined) return null;
+    return { key: g.key, from: g.from, name: opts ? `${it.name}, ${it.options[o].name.toLowerCase()}` : it.name, item: it };
+  }
 
   // Цена со скидкой блюда. Рубли без копеек.
   const cut = (price, discount) => (discount > 0 ? Math.round((price * (100 - discount)) / 100) : price);
@@ -61,6 +77,7 @@
     promo: () => { const p = window.Live.promoOf(src.promo); return p.active && p.text && live(p) ? p : null; },
     bonus: () => (live(promos.bonus) && promos.bonus.percent > 0 ? promos.bonus : null),
     deliveryText,
+    gift,
     // Заказ можно отправить: кафе открыто или ночью заказы принимают
     openNow: (date) => window.Live.openNow(window.CAFE, date),
     canOrder: (date) => O.night || window.Live.openNow(window.CAFE, date),
