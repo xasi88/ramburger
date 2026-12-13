@@ -9,7 +9,7 @@ const STRELKA = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="
 export function versiiStroka(esc) {
   const V = window.Versii;
   if (!V) return "";
-  return `<button class="ad-ver" type="button" data-versii>
+  return `<button class="kf-ver" type="button" data-versii>
     <span>Версия ${esc(V.nomer)}</span><b>Что нового</b>
   </button>`;
 }
@@ -17,15 +17,15 @@ export function versiiStroka(esc) {
 // Окно «Версии»
 export function versiiOkno(esc) {
   const V = window.Versii;
-  return `<div class="ad-vers">
+  return `<div class="kf-vers">
     <h2>Версии</h2>
-    <p class="ad-set-hint">Сейчас у вас версия ${esc(V.nomer)}. Здесь всё, что менялось в меню, админке и боте.</p>
-    <ol class="ad-vers-list">${V.spisok.map((r, i) => `
+    <p class="kf-set-hint">Сейчас у вас версия ${esc(V.nomer)}. Здесь всё, что менялось в меню, админке и боте.</p>
+    <ol class="kf-vers-list">${V.spisok.map((r, i) => `
       <li><details${i === 0 ? " open" : ""}>
         <summary>
-          <span class="ad-vers-num">${esc(r.v)}</span>
-          <span class="ad-vers-head"><b>${esc(r.title)}</b><small>${DATA(r.date)}</small></span>
-          ${i === 0 ? '<em class="ad-vers-now">текущая</em>' : ""}${STRELKA}
+          <span class="kf-vers-num">${esc(r.v)}</span>
+          <span class="kf-vers-head"><b>${esc(r.title)}</b><small>${DATA(r.date)}</small></span>
+          ${i === 0 ? '<em class="kf-vers-now">текущая</em>' : ""}${STRELKA}
         </summary>
         <ul>${r.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       </details></li>`).join("")}

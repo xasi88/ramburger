@@ -3,7 +3,7 @@
 // Текст для WhatsApp собран так, чтобы менеджер кафе сразу видел блюда, размеры, сумму, село, адрес и оплату.
 // Сёла с ценой доставки, оплату, «с собой» и ночные заказы Ильяс меняет в админке (window.ORDER, вид в js/live.js).
 // Чтобы заказ шёл в 2-3 нажатия (2026-12-06): поля помнит телефон, адрес необязателен, пожелания за кнопкой.
-// Средний чек: полоска «Ещё N ₽, и доставка бесплатно» или «…и Кола в подарок» (подарок 2026-12-06, видна ближняя цель). Ряд «Добавить к заказу» убран (решение автора 2026-12-06): лишний.
+// Средний чек: полоска «Ещё N ₽, и доставка бесплатно» или «…и Кола в подарок» (подарки по ступеням 2026-12-13, видна ближняя цель). Ряд «Добавить к заказу» убран (решение автора 2026-12-06): лишний.
 
 window.OrderView = (function () {
   const { esc, ico, art, ctl, toast, countTo } = window.UI;
@@ -180,16 +180,15 @@ window.OrderView = (function () {
   // Полоска среднего чека: бесплатная доставка и подарок к заказу. Видна одна, ближняя цель (решение автора 2026-12-06).
   // Все цели набраны: полоска зелёная и говорит, что гость уже получил.
   function goal(food, place, freeOn, needF) {
-    const g = D.gift(), aims = [];
+    const got = window.Zakaz.giftFor(food), next = window.Zakaz.nextGift(food), aims = [];
     if (freeOn) aims.push({ need: needF, from: O.free, text: freeText(place, needF) });
-    if (g) {
-      const n = window.Zakaz.needGift(food);
-      aims.push({ need: n, from: g.from, gift: true, text: n ? `Добавьте ещё <b>${cart.rub(n)}</b>, и ${esc(g.name)} в подарок` : `${esc(g.name)} в подарок: заказ от ${cart.rub(g.from)}` });
-    }
+    // Подарок уже есть, впереди ещё ступень: она заменит подарок, так и пишем
+    if (next) aims.push({ need: next.from - food, from: next.from, text: `Добавьте ещё <b>${cart.rub(next.from - food)}</b>, и ${got ? `подарок будет: ${esc(next.label)}` : `${esc(next.label)} в подарок`}` });
+    else if (got) aims.push({ need: 0, from: got.from, text: `${esc(got.label)} в подарок: заказ от ${cart.rub(got.from)}` });
     if (!aims.length) return null;
     const open = aims.filter((a) => a.need > 0).sort((a, b) => a.need - b.need)[0];
     if (open) return { text: open.text, part: food / open.from, done: false };
-    return { text: aims.length > 1 ? `Доставка бесплатно и ${esc(g.name)} в подарок` : aims[0].text, part: 1, done: true };
+    return { text: aims.length > 1 ? `Доставка бесплатно и ${esc(got.label)} в подарок` : aims[0].text, part: 1, done: true };
   }
   // Цель полоски сейчас. Бесплатная доставка в ней только там, где порог что-то даёт: есть сёла с ценой, а выбранное село с ценой
   function aimNow() {
@@ -240,7 +239,7 @@ window.OrderView = (function () {
           <span data-ctl="${key}">${ctl(key)}</span></li>`).join("")
         // Подарок к заказу: строка под блюдами, когда сумма набрана
         + (gift ? `<li class="o-line o-gift"><span class="art">${art(gift.item)}</span>
-          <div><b>${esc(gift.name)}</b><span>Подарок к заказу от ${cart.rub(gift.from)}</span></div><b class="o-gift-tag">Подарок</b></li>` : "");
+          <div><b>${esc(gift.label)}</b><span>Подарок к заказу от ${cart.rub(gift.from)}</span></div><b class="o-gift-tag">Подарок</b></li>` : "");
       // Полоска среднего чека: сколько осталось до ближней цели и сколько уже набрано
       q("[data-free]").hidden = !aim;
       if (aim) {

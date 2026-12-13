@@ -1,9 +1,9 @@
 // Экраны админки: вход, список блюд по разделам, окно правки блюда, выбор фото, список админов.
 // Данные и запись в базу: admin.js. Здесь только вид и нажатия. Настройки заказа и новые разделы: settings.js.
 
-import { createSettings } from "./settings.js?v=79f5c21b";
-import { createStats } from "./stats.js?v=79f5c21b";
-import { versiiStroka, versiiOkno } from "./versii.js?v=79f5c21b";
+import { createSettings } from "./settings.js?v=48131856";
+import { createStats } from "./stats.js?v=48131856";
+import { versiiStroka, versiiOkno } from "./versii.js?v=48131856";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -28,15 +28,15 @@ export function createUI(act) {
 
   // Окно снизу: правка блюда или выбор фото
   function openSheet(html) {
-    $("adSheetBody").innerHTML = html;
-    const s = $("adSheet");
+    $("kfSheetBody").innerHTML = html;
+    const s = $("kfSheet");
     s.classList.add("open");
     s.setAttribute("aria-hidden", "false");
     document.documentElement.style.overflow = "hidden";
     s.querySelector(".sheet-card").scrollTop = 0;
   }
   function closeSheet() {
-    const s = $("adSheet");
+    const s = $("kfSheet");
     s.classList.remove("open");
     s.setAttribute("aria-hidden", "true");
     document.documentElement.style.overflow = "";
@@ -57,18 +57,18 @@ export function createUI(act) {
 
   // Вход и отказ
   function login(onSignIn) {
-    $("adOut").hidden = true; $("adAdd").hidden = true;
-    $("adMain").innerHTML = `<section class="ad-login">
-      <span class="ad-login-mark">${window.LOGO}</span>
+    $("kfOut").hidden = true; $("kfAdd").hidden = true;
+    $("kfMain").innerHTML = `<section class="kf-login">
+      <span class="kf-login-mark">${window.LOGO}</span>
       <h1>Админка меню</h1>
       <p>Здесь кафе меняет названия, цены и фото блюд, включает и выключает блюда и разделы, ставит скидки и настраивает заказ. Правки сохраняются сразу, гости видят их при следующем открытии меню.</p>
-      <button class="btn btn-main btn-wide" type="button" id="adSignIn">Войти через Google</button>
+      <button class="btn btn-main btn-wide" type="button" id="kfSignIn">Войти через Google</button>
     </section>`;
-    $("adSignIn").onclick = onSignIn;
+    $("kfSignIn").onclick = onSignIn;
   }
   function denied(email) {
-    $("adOut").hidden = false; $("adAdd").hidden = true;
-    $("adMain").innerHTML = `<section class="ad-login">
+    $("kfOut").hidden = false; $("kfAdd").hidden = true;
+    $("kfMain").innerHTML = `<section class="kf-login">
       <h1>Нет доступа</h1>
       <p>Почты <b>${esc(email)}</b> нет в списке админов. Попросите автора меню добавить её и войдите снова.</p>
       <button class="btn btn-soft btn-wide" type="button" data-signout>Войти другой почтой</button>
@@ -96,21 +96,21 @@ export function createUI(act) {
   const thumb = (it) => (it.photo ? `<img src="${PIC(it.photo)}" alt="" loading="lazy" decoding="async">` : window.ICONS[it.icon] || window.ICONS.plate);
 
   // Стрелки «выше», «ниже». Двигать можно только среди соседей той же группы (js/live.js, rank).
-  const arrows = (kind, id, up, down) => `<button class="ad-tg" type="button" data-move="${kind}" data-id="${esc(id)}" data-dir="-1"${up ? "" : " disabled"} aria-label="Выше">${UP}<span>Выше</span></button>
-      <button class="ad-tg" type="button" data-move="${kind}" data-id="${esc(id)}" data-dir="1"${down ? "" : " disabled"} aria-label="Ниже">${DOWN}<span>Ниже</span></button>`;
+  const arrows = (kind, id, up, down) => `<button class="kf-tg" type="button" data-move="${kind}" data-id="${esc(id)}" data-dir="-1"${up ? "" : " disabled"} aria-label="Выше">${UP}<span>Выше</span></button>
+      <button class="kf-tg" type="button" data-move="${kind}" data-id="${esc(id)}" data-dir="1"${down ? "" : " disabled"} aria-label="Ниже">${DOWN}<span>Ниже</span></button>`;
 
   function row(it, up, down) {
     const vis = L.visible(it);
     const tail = st.sort ? arrows("i", it.id, up, down) : it.deleted
-      ? `<button class="ad-mini" type="button" data-restore="${esc(it.id)}">Вернуть</button>`
-      : `<button class="ad-tg${it.hidden ? "" : " on"}" type="button" data-toggle="show" data-id="${esc(it.id)}" aria-pressed="${!it.hidden}" aria-label="Показывать в меню">${it.hidden ? EYE_OFF : EYE}<span>${it.hidden ? "Скрыто" : "В меню"}</span></button>
-      <button class="ad-tg ad-hit${it.hit ? " on" : ""}" type="button" data-toggle="hit" data-id="${esc(it.id)}" aria-pressed="${!!it.hit}" aria-label="Хит"><i>Хит</i><span>${it.hit ? "Да" : "Нет"}</span></button>`;
-    return `<article class="ad-row${vis ? "" : " ad-dim"}" data-row="${esc(it.id)}">
-      <button class="ad-open" type="button" data-edit="${esc(it.id)}">
-        <span class="ad-thumb">${thumb(it)}</span>
-        <span class="ad-info">
-          <b class="${it.name ? "" : "ad-noname"}">${esc(it.name) || "Без названия"}</b>
-          <small>${priceText(it)}${it.discount > 0 ? ` <em class="ad-mk">−${it.discount}%</em>` : ""}${it.off ? ` <em class="ad-mk">нет в наличии</em>` : ""}</small>
+      ? `<button class="kf-mini" type="button" data-restore="${esc(it.id)}">Вернуть</button>`
+      : `<button class="kf-tg${it.hidden ? "" : " on"}" type="button" data-toggle="show" data-id="${esc(it.id)}" aria-pressed="${!it.hidden}" aria-label="Показывать в меню">${it.hidden ? EYE_OFF : EYE}<span>${it.hidden ? "Скрыто" : "В меню"}</span></button>
+      <button class="kf-tg kf-hit${it.hit ? " on" : ""}" type="button" data-toggle="hit" data-id="${esc(it.id)}" aria-pressed="${!!it.hit}" aria-label="Хит"><i>Хит</i><span>${it.hit ? "Да" : "Нет"}</span></button>`;
+    return `<article class="kf-row${vis ? "" : " kf-dim"}" data-row="${esc(it.id)}">
+      <button class="kf-open" type="button" data-edit="${esc(it.id)}">
+        <span class="kf-thumb">${thumb(it)}</span>
+        <span class="kf-info">
+          <b class="${it.name ? "" : "kf-noname"}">${esc(it.name) || "Без названия"}</b>
+          <small>${priceText(it)}${it.discount > 0 ? ` <em class="kf-mk">−${it.discount}%</em>` : ""}${it.off ? ` <em class="kf-mk">нет в наличии</em>` : ""}</small>
         </span>
       </button>
       ${tail}
@@ -121,7 +121,7 @@ export function createUI(act) {
   // move: строки, которые сменили место, плавно переезжают (поиск и вкладки перерисовывают без переезда).
   // keep: строка, которая остаётся под пальцем (режим «Порядок»): страница едет вместе с ней.
   function list(move = true, keep) {
-    const box = $("adList"), was = {};
+    const box = $("kfList"), was = {};
     // Переезд ещё идёт (база ответила раньше конца анимации): сначала довести строки до места, потом мерить
     if (move) box.querySelectorAll("[data-row]").forEach((el) => {
       if (el.getAnimations) el.getAnimations().forEach((a) => a.finish());
@@ -136,23 +136,23 @@ export function createUI(act) {
       const items = L.sortItems(g.items.filter((it) => pass(st.filter, it) && hit(it, g)));
       const tools = st.sort
         ? arrows("s", g.id, same(secs[si - 1], g, secRank), same(secs[si + 1], g, secRank))
-        : `<button class="ad-sw${!g.hidden ? " on" : ""}" type="button" role="switch" aria-checked="${!g.hidden}" data-sec="${esc(g.id)}"><i></i>${!g.hidden ? "Раздел виден" : "Раздел скрыт"}</button>
-          ${g.added ? `<button type="button" class="ad-mini" data-delsec="${esc(g.id)}">Удалить раздел</button>` : ""}`;
+        : `<button class="kf-sw${!g.hidden ? " on" : ""}" type="button" role="switch" aria-checked="${!g.hidden}" data-sec="${esc(g.id)}"><i></i>${!g.hidden ? "Раздел виден" : "Раздел скрыт"}</button>
+          ${g.added ? `<button type="button" class="kf-mini" data-delsec="${esc(g.id)}">Удалить раздел</button>` : ""}`;
       if (!items.length && (st.filter !== "all" || q)) return "";
       const shown = !g.hidden, here = g.items.filter((it) => !it.deleted);
-      return `<section class="ad-sec${shown ? "" : " ad-sec-off"}" data-row="s:${esc(g.id)}">
-        <header class="ad-sec-head">
+      return `<section class="kf-sec${shown ? "" : " kf-sec-off"}" data-row="s:${esc(g.id)}">
+        <header class="kf-sec-head">
           <h2>${esc(g.title)} <span>${shown ? `${here.filter(L.visible).length} из ${here.length}` : "скрыт"}</span></h2>
-          <div class="ad-sec-tools">${tools}</div>
+          <div class="kf-sec-tools">${tools}</div>
         </header>
-        ${shown || gone || st.sort ? "" : `<p class="ad-sec-note">Гости не видят этот раздел и его блюда. Включите тумблер, и раздел вернётся в меню.</p>`}
-        ${shown && !gone && !st.sort && !here.length ? `<p class="ad-sec-note">Раздел пустой, гости его пока не видят. Нажмите «+ Блюдо» и выберите этот раздел.</p>` : ""}
+        ${shown || gone || st.sort ? "" : `<p class="kf-sec-note">Гости не видят этот раздел и его блюда. Включите тумблер, и раздел вернётся в меню.</p>`}
+        ${shown && !gone && !st.sort && !here.length ? `<p class="kf-sec-note">Раздел пустой, гости его пока не видят. Нажмите «+ Блюдо» и выберите этот раздел.</p>` : ""}
         ${items.map((it, i) => row(it, same(items[i - 1], it, L.rank), same(items[i + 1], it, L.rank))).join("")}
       </section>`;
     }).join("");
-    const top = gone ? `<p class="ad-sec-note">Удалённые блюда гости не видят. Нажмите «Вернуть», и блюдо снова в меню на прежнем месте.</p>`
-      : st.sort ? `<p class="ad-sec-note">Кнопками «Выше» и «Ниже» двигайте разделы и блюда. Гости увидят новый порядок при следующем открытии меню. Скрытые и «нет в наличии» всегда стоят ниже остальных.</p>` : "";
-    box.innerHTML = top + (html || `<p class="ad-empty">${gone ? "Удалённых блюд нет." : "Ничего не нашлось."}</p>`);
+    const top = gone ? `<p class="kf-sec-note">Удалённые блюда гости не видят. Нажмите «Вернуть», и блюдо снова в меню на прежнем месте.</p>`
+      : st.sort ? `<p class="kf-sec-note">Кнопками «Выше» и «Ниже» двигайте разделы и блюда. Гости увидят новый порядок при следующем открытии меню. Скрытые и «нет в наличии» всегда стоят ниже остальных.</p>` : "";
+    box.innerHTML = top + (html || `<p class="kf-empty">${gone ? "Удалённых блюд нет." : "Ничего не нашлось."}</p>`);
     if (keep && keep in was) {
       const el = box.querySelector(`[data-row="${CSS.escape(keep)}"]`);
       if (el) window.scrollBy(0, el.getBoundingClientRect().top - was[keep]);
@@ -204,12 +204,12 @@ export function createUI(act) {
 
   function team() {
     if (!st.admins) return "";
-    return `<section class="ad-team">
+    return `<section class="kf-team">
       <h2>Кто может править меню</h2>
       <p>Вход через Google. Автор меню входит всегда. Список меняет только автор.</p>
-      <ul>${st.admins.map((e) => `<li><span>${esc(e)}</span><button type="button" class="ad-mini" data-unadmin="${esc(e)}">Убрать</button></li>`).join("") || "<li><span>Пока никого</span></li>"}</ul>
-      <form class="ad-team-add" id="adTeamForm">
-        <input type="email" id="adTeamEmail" placeholder="Почта Google" autocomplete="off" required aria-label="Почта нового админа">
+      <ul>${st.admins.map((e) => `<li><span>${esc(e)}</span><button type="button" class="kf-mini" data-unadmin="${esc(e)}">Убрать</button></li>`).join("") || "<li><span>Пока никого</span></li>"}</ul>
+      <form class="kf-team-add" id="kfTeamForm">
+        <input type="email" id="kfTeamEmail" placeholder="Почта Google" autocomplete="off" required aria-label="Почта нового админа">
         <button class="btn btn-main" type="submit">Добавить</button>
       </form>
     </section>`;
@@ -219,38 +219,38 @@ export function createUI(act) {
   function render(menu, admins, email, move = true) {
     const first = !st.menu;
     st.menu = menu; st.admins = admins; st.email = email;
-    $("adOut").hidden = false; $("adAdd").hidden = false;
+    $("kfOut").hidden = false; $("kfAdd").hidden = false;
     const fresh = alive().filter(({ it }) => needs(it)).length;
-    if (first || !$("adList")) {
-      $("adMain").innerHTML = `
-        <div class="ad-top">
-          <p class="ad-hello">Вы вошли: ${esc(email)}. Правки сохраняются сразу, гости видят их при следующем открытии меню.</p>
-          <p class="ad-note" id="adFresh"></p>
-          <div id="adSet"></div>
-          <div class="ad-tabs" id="adTabs" role="tablist"></div>
-          <button type="button" class="ad-sort-btn" id="adSort" aria-pressed="false"></button>
-          <label class="ad-search" id="adSearch">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')}<input type="search" id="adQ" placeholder="Найти блюдо" autocomplete="off" aria-label="Найти блюдо"></label>
+    if (first || !$("kfList")) {
+      $("kfMain").innerHTML = `
+        <div class="kf-top">
+          <p class="kf-hello">Вы вошли: ${esc(email)}. Правки сохраняются сразу, гости видят их при следующем открытии меню.</p>
+          <p class="kf-note" id="kfFresh"></p>
+          <div id="kfSet"></div>
+          <div class="kf-tabs" id="kfTabs" role="tablist"></div>
+          <button type="button" class="kf-sort-btn" id="kfSort" aria-pressed="false"></button>
+          <label class="kf-search" id="kfSearch">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')}<input type="search" id="kfQ" placeholder="Найти блюдо" autocomplete="off" aria-label="Найти блюдо"></label>
         </div>
-        <div id="adList"></div>
+        <div id="kfList"></div>
         ${settings.sectionForm()}
-        <div id="adTeam"></div>
+        <div id="kfTeam"></div>
         ${versiiStroka(esc)}`;
-      $("adQ").addEventListener("input", (e) => { st.q = e.target.value.trim(); list(false); });
+      $("kfQ").addEventListener("input", (e) => { st.q = e.target.value.trim(); list(false); });
     }
-    $("adFresh").hidden = !fresh;
-    $("adFresh").innerHTML = `Новых фото без названия или цены: <b>${fresh}</b>. Откройте фото, впишите название и цену, включите «В меню».`;
-    $("adTabs").innerHTML = FILTERS.map(([id, name]) => {
+    $("kfFresh").hidden = !fresh;
+    $("kfFresh").innerHTML = `Новых фото без названия или цены: <b>${fresh}</b>. Откройте фото, впишите название и цену, включите «В меню».`;
+    $("kfTabs").innerHTML = FILTERS.map(([id, name]) => {
       const n = all().filter(({ it }) => pass(id, it)).length;
       if (id === "deleted" && !n && st.filter !== id) return "";
       return `<button type="button" role="tab" aria-selected="${st.filter === id}" data-filter="${id}">${name} <span>${n}</span></button>`;
     }).join("");
-    $("adSet").innerHTML = settings.card(menu.order) + settings.promoCard(menu.promo) + stats.card();
+    $("kfSet").innerHTML = settings.card(menu.order) + settings.promoCard(menu.promo) + stats.card();
     // Режим «Порядок»: вкладки и поиск прячутся, видны все блюда, кроме удалённых
-    $("adTabs").hidden = $("adSearch").hidden = $("adSet").hidden = st.sort;
-    if (st.sort) $("adFresh").hidden = true;
-    $("adSort").textContent = st.sort ? "Готово" : "Изменить порядок";
-    $("adSort").setAttribute("aria-pressed", String(st.sort));
-    $("adTeam").innerHTML = team();
+    $("kfTabs").hidden = $("kfSearch").hidden = $("kfSet").hidden = st.sort;
+    if (st.sort) $("kfFresh").hidden = true;
+    $("kfSort").textContent = st.sort ? "Готово" : "Изменить порядок";
+    $("kfSort").setAttribute("aria-pressed", String(st.sort));
+    $("kfTeam").innerHTML = team();
     list(move);
   }
 
@@ -271,47 +271,47 @@ export function createUI(act) {
   function prices() {
     const e = st.ed;
     if (!e.options) {
-      return `<div class="ad-price"><input id="edPrice" inputmode="numeric" pattern="[0-9]*" value="${e.price || ""}" placeholder="0" aria-label="Цена в рублях"><span>₽</span></div>
-        <button type="button" class="ad-link" data-sizes="on">Добавить размеры (маленькая, большая, 6 шт)</button>`;
+      return `<div class="kf-price"><input id="edPrice" inputmode="numeric" pattern="[0-9]*" value="${e.price || ""}" placeholder="0" aria-label="Цена в рублях"><span>₽</span></div>
+        <button type="button" class="kf-link" data-sizes="on">Добавить размеры (маленькая, большая, 6 шт)</button>`;
     }
-    return e.options.map((o, i) => `<div class="ad-opt">
+    return e.options.map((o, i) => `<div class="kf-opt">
         <input data-optn="${i}" value="${esc(o.name)}" placeholder="Размер" maxlength="24" aria-label="Название размера">
         <input data-optp="${i}" inputmode="numeric" pattern="[0-9]*" value="${o.price || ""}" placeholder="0" aria-label="Цена размера"><span>₽</span>
-        <button type="button" class="ad-mini" data-delopt="${i}" aria-label="Убрать размер">×</button>
-      </div>`).join("") + `<button type="button" class="ad-link" data-addopt>Ещё размер</button> <button type="button" class="ad-link" data-sizes="off">Одна цена без размеров</button>`;
+        <button type="button" class="kf-mini" data-delopt="${i}" aria-label="Убрать размер">×</button>
+      </div>`).join("") + `<button type="button" class="kf-link" data-addopt>Ещё размер</button> <button type="button" class="kf-link" data-sizes="off">Одна цена без размеров</button>`;
   }
 
   function sw(key, label, note) {
     const on = key === "show" ? !st.ed.hidden : !!st.ed[key];
-    return `<button type="button" class="ad-sw ad-sw-row${on ? " on" : ""}" role="switch" aria-checked="${on}" data-edsw="${key}"><i></i><span><b>${label}</b><small>${note}</small></span></button>`;
+    return `<button type="button" class="kf-sw kf-sw-row${on ? " on" : ""}" role="switch" aria-checked="${on}" data-edsw="${key}"><i></i><span><b>${label}</b><small>${note}</small></span></button>`;
   }
 
   function drawEditor() {
     const e = st.ed;
-    openSheet(`<div class="ad-ed">
-      <div class="ad-ed-photo">${e.photo ? `<img src="${PIC(e.photo).replace(/\.webp$/, "-big.webp")}" alt="">` : window.ICONS[e.icon] || window.ICONS.plate}
-        <button type="button" class="ad-ed-pick" data-gallery>Сменить фото</button>
-        ${act.uploadPhoto ? `<button type="button" class="ad-ed-pick ad-ed-up" data-upload>Фото с телефона</button>` : ""}</div>
-      <div class="ad-ed-body">
-        <h2 id="adSheetTitle">${st.edId ? "Блюдо" : "Новое блюдо"}</h2>
-        ${e.deleted ? `<p class="ad-warn">Блюдо удалено, гости его не видят.</p>` : ""}
-        <label class="ad-f"><span>Название</span><input id="edName" maxlength="60" value="${esc(e.name)}" placeholder="Например, Чизбургер"></label>
-        <label class="ad-f"><span>Состав</span><textarea id="edDesc" maxlength="200" rows="2" placeholder="Можно оставить пустым">${esc(e.desc)}</textarea></label>
-        <label class="ad-f"><span>Раздел</span><select id="edSec">${sections().map((s) => `<option value="${esc(s.id)}"${s.id === e.section ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select></label>
-        <div class="ad-f"><span>Цена</span><div id="edPrices">${prices()}</div></div>
-        <div class="ad-f"><span>Скидка</span><div class="ad-chips">${[0, 10, 15, 20, 30].map((d) => `<button type="button" data-disc="${d}" aria-pressed="${e.discount === d}">${d ? "−" + d + "%" : "Нет"}</button>`).join("")}</div></div>
-        <div class="ad-sws">
+    openSheet(`<div class="kf-ed">
+      <div class="kf-ed-photo">${e.photo ? `<img src="${PIC(e.photo).replace(/\.webp$/, "-big.webp")}" alt="">` : window.ICONS[e.icon] || window.ICONS.plate}
+        <button type="button" class="kf-ed-pick" data-gallery>Сменить фото</button>
+        ${act.uploadPhoto ? `<button type="button" class="kf-ed-pick kf-ed-up" data-upload>Фото с телефона</button>` : ""}</div>
+      <div class="kf-ed-body">
+        <h2 id="kfSheetTitle">${st.edId ? "Блюдо" : "Новое блюдо"}</h2>
+        ${e.deleted ? `<p class="kf-warn">Блюдо удалено, гости его не видят.</p>` : ""}
+        <label class="kf-f"><span>Название</span><input id="edName" maxlength="60" value="${esc(e.name)}" placeholder="Например, Чизбургер"></label>
+        <label class="kf-f"><span>Состав</span><textarea id="edDesc" maxlength="200" rows="2" placeholder="Можно оставить пустым">${esc(e.desc)}</textarea></label>
+        <label class="kf-f"><span>Раздел</span><select id="edSec">${sections().map((s) => `<option value="${esc(s.id)}"${s.id === e.section ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select></label>
+        <div class="kf-f"><span>Цена</span><div id="edPrices">${prices()}</div></div>
+        <div class="kf-f"><span>Скидка</span><div class="kf-chips">${[0, 10, 15, 20, 30].map((d) => `<button type="button" data-disc="${d}" aria-pressed="${e.discount === d}">${d ? "−" + d + "%" : "Нет"}</button>`).join("")}</div></div>
+        <div class="kf-sws">
           ${sw("show", "Показывать в меню", "Выключите, и гости не увидят блюдо")}
           ${sw("hit", "Хит", "Блюдо встанет в раздел «Хиты» вверху меню")}
           ${sw("off", "Нет в наличии", "Блюдо видно серым, заказать нельзя")}
         </div>
-        <p class="ad-warn" id="edWarn" hidden></p>
-        <div class="ad-ed-actions">
+        <p class="kf-warn" id="edWarn" hidden></p>
+        <div class="kf-ed-actions">
           <button type="button" class="btn btn-main btn-wide" data-save>Сохранить</button>
           <button type="button" class="btn btn-soft btn-wide" data-close>Отмена</button>
           ${!st.edId ? "" : e.deleted
             ? `<button type="button" class="btn btn-soft btn-wide" data-restore="${esc(st.edId)}">Вернуть в меню</button>`
-            : `<button type="button" class="ad-del" data-remove>Удалить блюдо</button>`}
+            : `<button type="button" class="kf-del" data-remove>Удалить блюдо</button>`}
         </div>
       </div>
     </div>`);
@@ -345,13 +345,13 @@ export function createUI(act) {
     const used = {};
     alive().forEach(({ it }) => { if (it.photo) (used[it.photo] = used[it.photo] || []).push(it.name || "без названия"); });
     const photos = Object.keys(used).concat(act.photos()).filter((p, i, a) => a.indexOf(p) === i).sort();
-    openSheet(`<div class="ad-gal-wrap">
-      <h2 id="adSheetTitle">Фото блюда</h2>
+    openSheet(`<div class="kf-gal-wrap">
+      <h2 id="kfSheetTitle">Фото блюда</h2>
       <p>Нажмите на фото. Под фото написано, у какого блюда оно сейчас.</p>
       ${act.newPhoto && st.edId ? `<button type="button" class="btn btn-main btn-wide" data-newphoto>Новое фото: прислать в чат</button>
       <p>Приложение закроется, бот попросит фото. Несохранённые правки пропадут.</p>` : ""}
-      <div class="ad-gal">
-        <button type="button" data-pick="" class="ad-nopic${st.ed.photo ? "" : " on"}"><span>Без фото</span></button>
+      <div class="kf-gal">
+        <button type="button" data-pick="" class="kf-nopic${st.ed.photo ? "" : " on"}"><span>Без фото</span></button>
         ${photos.map((p) => `<button type="button" data-pick="${esc(p)}" class="${p === st.ed.photo ? "on" : ""}"><img src="${PIC(p)}" alt="" loading="lazy" decoding="async"><small>${esc((used[p] || ["свободно"]).join(", "))}</small></button>`).join("")}
       </div>
       <button type="button" class="btn btn-soft btn-wide" data-back>Назад к блюду</button>
@@ -362,16 +362,16 @@ export function createUI(act) {
   document.addEventListener("click", async (ev) => {
     const t = ev.target.closest("button, [data-close]");
     if (!t) return;
-    if (Date.now() < st.lock && t.closest("#adList")) return; // строки ещё переезжают: slide()
+    if (Date.now() < st.lock && t.closest("#kfList")) return; // строки ещё переезжают: slide()
     const d = t.dataset;
     if (d.signout !== undefined) return act.signOut();
     if (d.newphoto !== undefined) return act.newPhoto(st.edId);
-    if (t.id === "adOut") return act.signOut();
-    if (t.id === "adAdd") return editor(null);
+    if (t.id === "kfOut") return act.signOut();
+    if (t.id === "kfAdd") return editor(null);
     if (d.filter) { st.filter = d.filter; render(st.menu, st.admins, st.email, false); return; }
-    if (t.id === "adSort") {
+    if (t.id === "kfSort") {
       st.sort = !st.sort;
-      if (st.sort) { st.filter = "all"; st.q = ""; $("adQ").value = ""; }
+      if (st.sort) { st.filter = "all"; st.q = ""; $("kfQ").value = ""; }
       render(st.menu, st.admins, st.email, false);
       return;
     }
@@ -445,7 +445,7 @@ export function createUI(act) {
     // Повторное нажатие в то же место (палец после закрытия клавиатуры) ничего не удаляет.
     if (d.remove !== undefined) {
       t.outerHTML = `<button type="button" class="btn btn-soft btn-wide" data-keep>Нет, оставить</button>
-        <button type="button" class="ad-del" data-sure>Да, удалить «${esc(st.ed.name || "без названия")}»</button>`;
+        <button type="button" class="kf-del" data-sure>Да, удалить «${esc(st.ed.name || "без названия")}»</button>`;
       return;
     }
     if (d.keep !== undefined) { readForm(); return drawEditor(); }
@@ -455,17 +455,17 @@ export function createUI(act) {
       else t.disabled = false;
     }
   });
-  document.addEventListener("input", (ev) => { if (st.ed && ev.target.closest(".ad-ed")) warn(); });
+  document.addEventListener("input", (ev) => { if (st.ed && ev.target.closest(".kf-ed")) warn(); });
   document.addEventListener("submit", (ev) => {
-    if (ev.target.id !== "adTeamForm") return;
+    if (ev.target.id !== "kfTeamForm") return;
     ev.preventDefault();
-    const e = $("adTeamEmail").value.trim().toLowerCase();
+    const e = $("kfTeamEmail").value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return toast("Похоже, в почте ошибка");
     if (st.admins.includes(e)) return toast("Эта почта уже в списке");
     act.team(st.admins.concat(e));
   });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && $("adSheet").classList.contains("open")) closeSheet(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && $("kfSheet").classList.contains("open")) closeSheet(); });
 
-  $("adMark").innerHTML = window.LOGO;
+  $("kfMark").innerHTML = window.LOGO;
   return { login, denied, render, toast, closeSheet };
 }

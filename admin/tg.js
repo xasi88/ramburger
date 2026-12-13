@@ -33,7 +33,7 @@ function signal(tip, dannye) {
 
 // Шапка Telegram цвета страницы, приложение во весь экран
 export function tgStart() {
-  document.body.classList.add("ad-telegram"); // .ad-tg занят тумблерами в списке блюд
+  document.body.classList.add("kf-telegram"); // .kf-tg занят тумблерами в списке блюд
   const cvet = getComputedStyle(document.documentElement).getPropertyValue("--mustard").trim();
   if (cvet) {
     signal("web_app_set_header_color", { color: cvet });
@@ -110,5 +110,5 @@ const OTKAZ = {
 
 export function tgOtkaz(kod) {
   const [h, p] = OTKAZ[kod] || OTKAZ.sboj;
-  document.getElementById("adMain").innerHTML = `<section class="ad-login"><span class="ad-login-mark">${window.LOGO}</span><h1>${h}</h1><p>${p}</p></section>`;
+  document.getElementById("kfMain").innerHTML = `<section class="kf-login"><span class="kf-login-mark">${window.LOGO}</span><h1>${h}</h1><p>${p}</p></section>`;
 }

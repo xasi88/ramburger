@@ -24,16 +24,11 @@ window.Zakaz = (function () {
     return Math.max(0, O.free - food);
   }
 
-  // Подарок к заказу (2026-12-06): одно блюдо от суммы блюд, сумма уже со скидками. При доставке и «с собой» одинаково.
-  function giftFor(food) {
-    const g = D.gift && D.gift();
-    return g && food >= g.from ? g : null;
-  }
-  // Сколько блюд добавить до подарка. 0: подарок уже положен или его нет
-  function needGift(food) {
-    const g = D.gift && D.gift();
-    return g ? Math.max(0, g.from - food) : 0;
-  }
+  // Подарок к заказу: старшая ступень, которую набрала сумма блюд (уже со скидками). При доставке и «с собой» одинаково.
+  const steps = () => (D.gifts ? D.gifts() : []);
+  const giftFor = (food) => steps().filter((g) => food >= g.from).pop() || null;
+  // Следующая ступень, до которой гость ещё не дошёл, или null
+  const nextGift = (food) => steps().find((g) => food < g.from) || null;
 
   // Суммы заказа по меню. missing: сколько строк не нашлось (блюда нет в меню, нет в наличии, размер другой).
   // fee: цена доставки, null: цена не задана или село не выбрано. С собой: 0.
@@ -54,7 +49,7 @@ window.Zakaz = (function () {
     const s = sums(z), sm = s.sm;
     const rows = s.lines.map(({ info, qty }, i) => `${i + 1}. ${info.name} × ${qty}` + (short ? "" : ` = ${cart.rub(info.price * qty)}`));
     // Подарок строкой под блюдами: кафе сразу кладёт его в пакет
-    if (s.gift) rows.push(`Подарок: ${s.gift.name} × 1 (заказ от ${cart.rub(s.gift.from)})`);
+    if (s.gift) rows.push(`Подарок: ${s.gift.name} × ${s.gift.qty} (заказ от ${cart.rub(s.gift.from)})`);
     const out = [head || "Здравствуйте! Заказ с сайта «Рамбургер».", "", ...rows, ""];
     // Акция из админки: кафе сразу видит, что гостю положено по акции
     const pr = D.promo && D.promo();
@@ -85,7 +80,7 @@ window.Zakaz = (function () {
     const list = [["Блюда", cart.rub(sm.sum)]];
     if (sm.discount > 0) list.push([`Скидка на заказ ${sm.bonus.percent}%`, `−${cart.rub(sm.discount)}`]);
     if (sm.promoCut > 0) list.push([`Скидка по акции ${sm.promoPercent}%`, `−${cart.rub(sm.promoCut)}`]);
-    if (s.gift) list.push(["Подарок", s.gift.name]);
+    if (s.gift) list.push(["Подарок", s.gift.label]);
     if (s.deliv) list.push(["Доставка", feeOf(s.fee)]);
     const way = s.deliv ? `Доставка${s.place ? `, ${s.place.name}` : ""}` : "Гость заберёт сам";
     return { rows, sums: list, total: s.total, totalName: open ? "К оплате без доставки" : "К оплате", way, missing: s.missing };
@@ -119,5 +114,5 @@ window.Zakaz = (function () {
   const base = typeof location !== "undefined" && location.href ? new URL("z/", location.href.split("#")[0]).href : "z/";
   const url = (z) => base + "#" + pack(z);
 
-  return { sums, text, chek, pack, unpack, url, feeOf, feeFor, needFree, giftFor, needGift };
+  return { sums, text, chek, pack, unpack, url, feeOf, feeFor, needFree, giftFor, nextGift };
 })();
