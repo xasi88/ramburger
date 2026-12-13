@@ -190,20 +190,21 @@
 .again .btn svg { width: 20px; height: 20px; }
 .promo + .again { margin-top: 10px; }
 
-/* Игра на двоих под первым экраном (2026-12-13): две башни, слой ездит над той, что ниже */
+/* Игра на двоих под первым экраном (2026-12-13): строка «рисунок, название, кнопка», отступы со всех сторон 12.
+   Скругление, подложка рисунка и кнопка те же, что у карточек блюд */
 .spor {
-  display: flex; align-items: flex-end; gap: 8px; margin: 12px 0 0; padding: 0 10px 0 18px; overflow: hidden;
-  border-radius: 22px; background: var(--cream); color: var(--coal); text-decoration: none; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 12px; margin: 12px 0 0; padding: 12px;
+  border-radius: 18px; background: var(--cream); color: var(--coal); text-decoration: none; box-shadow: var(--shadow);
   transition: transform 0.4s var(--spring); animation: rise 0.7s 0.08s var(--ease) both;
 }
 .spor:active { transform: scale(0.98); }
-.spor-tekst { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 6px; padding: 16px 0; }
-.spor-tekst b { font: 800 20px/1.15 var(--body); }
-.spor-tekst span { font-size: 14px; line-height: 1.35; color: var(--tobacco); }
-.spor-tekst i { display: grid; place-items: center; min-height: 44px; margin-top: 4px; padding: 0 22px; border-radius: 12px; background: var(--coal); color: #fff; font: 700 15px/1 var(--body); }
-.spor-art { position: relative; flex: none; width: 150px; }
-.spor-art img { display: block; width: 100%; height: auto; }
-.spor-art .spor-sloj { position: absolute; left: 3%; top: 22%; width: 43.4%; animation: spor-ezda 1.5s ease-in-out infinite alternate; }
-@keyframes spor-ezda { from { transform: translateX(-22%); } to { transform: translateX(22%); } }
-@media (max-width: 339px) { .spor-art { width: 112px; } .spor-tekst b { font-size: 18px; } }
-@media (prefers-reduced-motion: reduce) { .spor-art .spor-sloj { animation: none; } }
+.spor-art { flex: none; display: grid; place-items: end center; width: 76px; height: 76px; border-radius: 12px; background: var(--tile); overflow: hidden; }
+.spor-art img { display: block; width: auto; height: 68px; }
+.spor-tekst { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.spor-tekst b { font: 800 16.5px/1.2 var(--body); }
+.spor-tekst span { font-size: 13.5px; line-height: 1.3; color: var(--tobacco); }
+.spor-eshe { display: none; }
+.spor-go { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--coal); color: #fff; font: 700 15px/1 var(--body); }
+@media (min-width: 640px) { .spor-tekst b { font-size: 19px; } .spor-eshe { display: inline; } .spor-go { padding: 0 28px; } }
+@media (max-width: 374px) { .spor { gap: 10px; } .spor-art { width: 64px; height: 64px; } .spor-art img { height: 57px; } .spor-tekst b { font-size: 15.5px; } .spor-go { padding: 0 12px; } }
+@media (max-width: 339px) { .spor-art { width: 56px; height: 56px; } .spor-art img { height: 50px; } .spor-tekst b { font-size: 14px; } .spor-go { padding: 0 10px; font-size: 14px; } }

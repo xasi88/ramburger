@@ -188,7 +188,7 @@
     const glavnaya = konec && !drugu.hidden;
     snova.className = "btn btn-wide " + (glavnaya ? "btn-soft" : "btn-main");
     $("igFinal").insertBefore(glavnaya ? drugu : snova, $("igNote").nextSibling);
-    $("igRyad").hidden = !konec || !best;
+    $("igRyad").hidden = $("igStorisKak").hidden = !konec || !best;
     $("igPopytka").hidden = true;
     $("igScore").hidden = true; $("igFinal").hidden = false;
     (glavnaya ? drugu : snova).focus({ preventScroll: true });
@@ -213,9 +213,10 @@
   });
   $("igEda").addEventListener("click", () => stat("Пошли выбирать еду", "После игры"));
   $("igFoto").addEventListener("click", async () => {
-    const kak = await window.Kartinka.otdat(luchshaya);
+    const { kak, ssylka } = await window.Kartinka.otdat(luchshaya);
     if (kak && kak !== "otmena") stat("Картинка для сторис", korzina(luchshaya.length));
-    if (kak === "sohranili") skazat("Картинка сохранена на телефон");
+    if (kak === "sohranili") skazat(ssylka ? "Картинка сохранена, ссылка скопирована" : "Картинка сохранена на телефон");
+    if (kak === "otdali" && ssylka) skazat("Ссылка на меню скопирована");
     if (!kak) skazat("Не получилось. Попробуйте ещё раз.");
   });
   addEventListener("resize", razmer);

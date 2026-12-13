@@ -43,13 +43,13 @@
 
   <!-- Правки админки: запрос к базе уходит сразу, пока грузится страница -->
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-  <script src="js/live.js?v=be7e74d4" data-early></script>
+  <script src="js/live.js?v=d503b6d7" data-early></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=be7e74d4">
-  <link rel="stylesheet" href="css/menu.css?v=be7e74d4">
-  <link rel="stylesheet" href="css/views.css?v=be7e74d4">
+  <link rel="stylesheet" href="css/base.css?v=d503b6d7">
+  <link rel="stylesheet" href="css/menu.css?v=d503b6d7">
+  <link rel="stylesheet" href="css/views.css?v=d503b6d7">
 </head>
 <body>
   <noscript>
@@ -83,8 +83,9 @@
           </div>
           <!-- Игра на двоих (igra/): на виду сразу под первым экраном (2026-12-13) -->
           <a class="spor" href="igra/?otkuda=menu">
-            <span class="spor-tekst"><b>Кто построит выше?</b><span>Игра на двоих: по&nbsp;3&nbsp;попытки у&nbsp;каждого</span><i>Играть</i></span>
-            <span class="spor-art" aria-hidden="true"><img src="img/bashnya.webp" width="300" height="330" alt=""><img class="spor-sloj" src="img/bashnya-sloj.webp" width="130" height="30" alt=""></span>
+            <span class="spor-art" aria-hidden="true"><img src="img/bashnya.webp" width="300" height="330" alt=""></span>
+            <span class="spor-tekst"><b>Кто построит выше?</b><span>Игра на двоих<span class="spor-eshe">: по 3 попытки у каждого</span></span></span>
+            <span class="spor-go">Играть</span>
           </a>
           <nav class="chips" id="chips" aria-label="Разделы меню"><div class="chips-track" id="chipsTrack"><span class="chips-pill" id="chipsPill"></span></div></nav>
           <div id="groups">
@@ -183,10 +184,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <span class="flyer" id="flyer" aria-hidden="true"></span>
 
-  <script src="data/menu.js?v=be7e74d4"></script>
+  <script src="data/menu.js?v=d503b6d7"></script>
   <!-- Запасная копия правок кафе: меню берёт её, когда база не ответила (js/boot.js) -->
-  <script src="data/zapas.js?v=be7e74d4"></script>
+  <script src="data/zapas.js?v=d503b6d7"></script>
   <!-- boot.js ждёт правки админки из базы (js/live.js в head) и потом подключает остальной код меню -->
-  <script src="js/boot.js?v=be7e74d4"></script>
+  <script src="js/boot.js?v=d503b6d7"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 // Экраны админки: вход, список блюд по разделам, окно правки блюда, выбор фото, список админов.
 // Данные и запись в базу: admin.js. Здесь только вид и нажатия. Настройки заказа и новые разделы: settings.js.
 
-import { createSettings } from "./settings.js?v=be7e74d4";
-import { createStats } from "./stats.js?v=be7e74d4";
-import { versiiStroka, versiiOkno } from "./versii.js?v=be7e74d4";
+import { createSettings } from "./settings.js?v=d503b6d7";
+import { createStats } from "./stats.js?v=d503b6d7";
+import { versiiStroka, versiiOkno } from "./versii.js?v=d503b6d7";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

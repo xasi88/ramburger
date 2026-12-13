@@ -72,5 +72,9 @@
     return `Твоя башня выше: у тебя ${sloev(drug)}, у меня ${n}. Давай ещё раз: ${SAJT}`;
   }
 
-  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga };
+  // Сторис после игры (2026-12-13): ссылка на меню со своей меткой, по ней видно гостей из сторис
+  const SSYLKA_STORIS = "https://ramburger.ru/?utm_source=storis";
+  const tekstStoris = (n) => `Моя башня: ${sloev(n)}. Меню и заказ: ${SSYLKA_STORIS}`;
+
+  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga, SSYLKA_STORIS, tekstStoris };
 })(window);
