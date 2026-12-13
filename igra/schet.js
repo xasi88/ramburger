@@ -76,5 +76,24 @@
   const SSYLKA_STORIS = "https://ramburger.ru/?utm_source=storis";
   const tekstStoris = (n) => `Моя башня: ${sloev(n)}. Меню и заказ: ${SSYLKA_STORIS}`;
 
-  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga, SSYLKA_STORIS, tekstStoris };
+  // Блюдо на постер (2026-12-13): каждый раз другое. Берём то, что гость видит в меню и может заказать, с фото.
+  // Напитки и соусы не берём: на постере нужна еда. vidno: Live.visible (js/live.js)
+  const bludaPostera = (menu, vidno) => menu.filter((g) => !g.hidden && !/напит/i.test(g.title))
+    .flatMap((g) => g.items).filter((it) => vidno(it) && !it.off && it.photo && !/соус/i.test(it.name));
+
+  // Следующее блюдо: случайное из тех, что ещё не были. Были все: круг заново, но не то же самое подряд.
+  // byli: id по порядку показа. sluchaj: число от 0 до 1. Ответ: { bludo, byli }
+  function drugoeBludo(bluda, byli, sluchaj) {
+    if (!bluda.length) return { bludo: null, byli };
+    let novye = bluda.filter((b) => !byli.includes(b.id));
+    if (!novye.length) {
+      byli = byli.slice(-1);
+      novye = bluda.filter((b) => !byli.includes(b.id));
+      if (!novye.length) novye = bluda;
+    }
+    const bludo = novye[Math.min(novye.length - 1, Math.floor(sluchaj * novye.length))];
+    return { bludo, byli: byli.filter((id) => id !== bludo.id).concat(bludo.id) };
+  }
+
+  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga, SSYLKA_STORIS, tekstStoris, bludaPostera, drugoeBludo };
 })(window);
