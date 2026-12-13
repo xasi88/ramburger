@@ -15,6 +15,8 @@
 /* Предупреждение над чеком: цена изменилась, блюда нет в меню */
 .z-warn { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--red); font: 700 15px/1.4 var(--body); color: var(--red); text-align: left; }
 
+/* Подарок: рамка и цвет как у подарка в корзине */
+.z-row.z-gift { margin: 10px 0 0; padding: 10px 12px; border: 2px dashed var(--mustard); border-radius: 14px; background: #fff; }
 /* Чек: строки блюд, суммы, итог */
 .z-chek { width: 100%; display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: var(--cream); box-shadow: var(--shadow); text-align: left; }
 .z-chek[hidden] { display: none; }

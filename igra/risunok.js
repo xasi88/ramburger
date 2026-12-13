@@ -123,9 +123,14 @@ window.Risunok = (function () {
   // Готовый бургер: низ стоит на нуле, растёт вверх. Для картинок (kartinka.js, исходники/башня.html)
   const BULKA = 30;
   const vysotaBurgera = (sloi, h) => BULKA + sloi.length * h + vysotaKryshki(sloi.length ? sloi[sloi.length - 1].w : 190);
-  function burger(g, sloi, h, w0) {
+  // melko: слои на экране тоньше 4 точек, рисуем их простыми полосами (башня в сотни слоёв)
+  const CVET = { salat: C.leaf, kotleta: C.meat, syr: C.cheese, pomidor: C.tom, ogurec: C.leafL, luk: C.onion };
+  function burger(g, sloi, h, w0, melko) {
     niz(g, -w0 / 2, w0, -BULKA, BULKA);
-    sloi.forEach((s, i) => sloj(g, s, -(BULKA + (i + 1) * h), h));
+    sloi.forEach((s, i) => {
+      const y = -(BULKA + (i + 1) * h);
+      if (melko) { g.fillStyle = CVET[s.vid]; g.fillRect(s.x, y, s.w, h); } else sloj(g, s, y, h);
+    });
     const v = sloi[sloi.length - 1] || { x: -w0 / 2, w: w0 };
     kryshka(g, v.x, v.w, -(BULKA + sloi.length * h));
   }

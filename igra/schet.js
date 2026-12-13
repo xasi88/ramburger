@@ -72,6 +72,30 @@
     return `Твоя башня выше: у тебя ${sloev(drug)}, у меня ${n}. Давай ещё раз: ${SAJT}`;
   }
 
+  // Лучшие башни гостя (2026-12-13): до пяти, высокие сверху, при равных раньше та, что построена раньше. d: "2026-12-13"
+  const LUCHSHIH = 5;
+  function vBashni(spisok, n, d) {
+    if (!n) return spisok;
+    const i = spisok.findIndex((b) => b.n < n), kuda = i < 0 ? spisok.length : i;
+    return [...spisok.slice(0, kuda), { n, d }, ...spisok.slice(kuda)].slice(0, LUCHSHIH);
+  }
+  // Память телефона: испорченное не берём. staryj: рекорд числом, так хранили до версии 1.20.0
+  function chitatBashni(text, staryj) {
+    let o = [];
+    try { o = JSON.parse(text); } catch (e) { /* испорчено */ }
+    const spisok = (Array.isArray(o) ? o : []).filter((b) => b && Number.isInteger(b.n) && b.n > 0)
+      .reduce((s, b) => vBashni(s, b.n, /^\d{4}-\d\d-\d\d$/.test(b.d) ? b.d : ""), []);
+    const r = Number(staryj) || 0;
+    return r > (spisok.length ? spisok[0].n : 0) ? vBashni(spisok, r, "") : spisok;
+  }
+  // Башня n рядом с прежним рекордом
+  function oRekorde(n, rekord) {
+    if (!n) return "";
+    if (!rekord) return "Это ваш первый рекорд.";
+    if (n > rekord) return `Выше прежнего рекорда на ${sloev(n - rekord)}.`;
+    return n === rekord ? "Вровень с вашим рекордом." : `До рекорда ${sloev(rekord - n)}.`;
+  }
+
   // Сторис после игры (2026-12-13): ссылка на меню со своей меткой, по ней видно гостей из сторис
   const SSYLKA_STORIS = "https://ramburger.ru/?utm_source=storis";
   const tekstStoris = (n) => `Моя башня: ${sloev(n)}. Меню и заказ: ${SSYLKA_STORIS}`;
@@ -95,5 +119,5 @@
     return { bludo, byli: byli.filter((id) => id !== bludo.id).concat(bludo.id) };
   }
 
-  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga, SSYLKA_STORIS, tekstStoris, bludaPostera, drugoeBludo };
+  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga, vBashni, chitatBashni, oRekorde, SSYLKA_STORIS, tekstStoris, bludaPostera, drugoeBludo };
 })(window);

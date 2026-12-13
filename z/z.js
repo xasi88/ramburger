@@ -62,6 +62,7 @@
     const warn = [];
     if (c.missing) warn.push(`Блюд, которых сейчас нет в меню: ${c.missing}. В чек они не вошли.`);
     if (c.total !== got.total) warn.push(`Цены в меню изменились после заказа. Гость видел ${rub(got.total)}, сейчас по меню ${rub(c.total)}.`);
+    if (c.giftNow) warn.push(`${c.giftNow === "нет" ? "Подарок из чека сейчас в кафе не действует." : `Подарок в кафе сейчас другой: ${c.giftNow}.`} При заказе гость видел подарок из чека.`);
     if (old) warn.push("Нет связи с базой меню: цены взяты из последней копии.");
     if (warn.length) {
       $("zWarn").textContent = warn.join(" ");
@@ -72,6 +73,12 @@
     for (const r of c.rows) {
       const li = el("li", "z-row");
       li.append(el("span", "z-name", r.name), el("span", "z-calc", `${rub(r.price)} × ${r.qty}`), el("b", "z-sum", rub(r.sum)));
+      $("zRows").append(li);
+    }
+    // Подарок сразу под блюдами: кафе кладёт его в пакет, денег за него не берёт
+    if (c.gift) {
+      const li = el("li", "z-row z-gift");
+      li.append(el("span", "z-name", c.gift.name), el("span", "z-calc", `Подарок × ${c.gift.qty}, заказ от ${rub(c.gift.from)}`), el("b", "z-sum", "бесплатно"));
       $("zRows").append(li);
     }
     // Суммы: блюда, скидки, доставка

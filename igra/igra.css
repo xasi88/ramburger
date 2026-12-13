@@ -54,7 +54,37 @@
 .ig-card .ig-ym { font-size: 12px; line-height: 1.35; }
 .ig-card .ig-call { padding: 10px 14px; border-radius: 12px; background: var(--tile); color: var(--coal); font-weight: 700; }
 
+/* Свой рекорд: справа вверху на карточках, открывает список лучших башен */
+.ig-rekord {
+  position: absolute; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 12px; background: var(--cream); box-shadow: var(--shadow); font-weight: 800; font-size: 15px;
+}
+.ig-rekord.ig-novyj { background: var(--coal); color: #fff; animation: ig-novyj 0.5s var(--spring) 0.4s both; }
+@keyframes ig-novyj { 40% { transform: scale(1.12); } }
+.ig-spisok { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ig-spisok li { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: var(--tobacco); }
+.ig-spisok b { padding: 6px 0; border-radius: 8px; background: var(--coal); color: #fff; text-align: center; font: 800 17px/1.2 var(--body); font-variant-numeric: tabular-nums; }
+.ig-spisok i { height: 16px; width: calc(100% * var(--dolya)); border-radius: 5px; background: var(--tile); }
+.ig-spisok li:first-child i { background: var(--ig-bun); }
+
 /* Широкий и невысокий экран (Surface): карточка сбоку, бургер виден целиком */
 @media (min-width: 900px) and (max-height: 820px) {
   .ig-card { left: 24px; right: auto; bottom: auto; top: 50%; width: 350px; margin: 0; translate: 0 -50%; }
+}
+
+/* Невысокий экран телефона: карточка плотнее, башням больше места. О ссылке для сторис скажет подсказка после нажатия */
+@media (max-width: 899px) and (max-height: 720px) {
+  .ig-card { gap: 8px; padding: 14px 16px; }
+  .ig-card h1, .ig-card h2 { font-size: 22px; }
+  .ig-card p { font-size: 15px; line-height: 1.35; }
+  .ig-card .ig-call { padding: 7px 12px; }
+  .ig-card .btn { min-height: 46px; height: 46px; }
+  #igStorisKak { display: none; }
+  .ig-spisok { gap: 5px; }
+  .ig-spisok b { padding: 4px 0; }
+}
+/* Телефон набок: карточка сбоку, «Меню» правее неё */
+@media (min-width: 740px) and (max-width: 899px) and (max-height: 450px) {
+  .ig-card { left: 12px; right: auto; bottom: 12px; width: 290px; margin: 0; }
+  .ig-back { left: 318px; }
 }

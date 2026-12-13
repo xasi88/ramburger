@@ -1,27 +1,30 @@
 // Игра «Башня»: ход игры, камера, касания, карточки. Счёт: schet.js, рисунок: risunok.js.
-// Версия 1.16.0 (2026-12-13): рекорд живёт на телефоне гостя, общей таблицы и призов нет.
+// Рекорд и лучшие башни: rekordy.js, живут на телефоне гостя, общей таблицы и призов нет. Две башни рядом: para.js.
 // Версия 1.17.0 (2026-12-13): спор двух друзей, по 3 попытки, в зачёт идёт лучшая башня (S.itogSpora).
 
 (function () {
-  const S = window.Schet, R = window.Risunok, C = R.C, H = S.VYSOTA, BULKA = 30;
+  const S = window.Schet, R = window.Risunok, P = window.Para, Rek = window.Rekordy, C = R.C, H = S.VYSOTA, BULKA = 30;
   const $ = (id) => document.getElementById(id);
   const pole = $("igPole"), g = pole.getContext("2d");
   const tiho = matchMedia("(prefers-reduced-motion: reduce)");
-  const KEY = "ramburger-bashnya";
   const drug = S.vyzov(location.search);
 
   const stat = (chto, skolko) => { if (window.Stats) window.Stats.game(chto, skolko); };
   const korzina = (n) => (n < 10 ? "0-9 слоёв" : n < 20 ? "10-19 слоёв" : n < 30 ? "20-29 слоёв" : "30 слоёв и больше");
 
-  let rekord = 0;
-  try { rekord = Number(localStorage.getItem(KEY)) || 0; } catch (e) { /* без памяти рекорд живёт до закрытия */ }
-
   // etap: start (карточка «Играть»), igra, padenie (последний слой упал, летит булка), itog
-  let etap = "start", sloi = [], kuski = [], slova = null, ryad = 0, vozrast = 0, sel = 1, krysha = null, nachalnyj = 0;
+  let etap = "start", sloi = [], kuski = [], slova = null, ryad = 0, vozrast = 0, sel = 1, krysha = null;
+  let nachalnyj = 0, doSerii = 0; // рекорд до этой попытки и до первой из трёх
   // Спор: которая попытка идёт, лучшая башня (слои нужны для картинки), чем кончилось
   let popytka = 0, luchshaya = [], spor = "", konec = false;
+  // Сравнение с другом: на вызове его башня, на итоге ваша и его. vremya: сколько секунд показываем
+  const bashnyaDruga = P.bashnyaDruga(drug);
+  let vremya = 0;
+  const para = () => !drug ? null : etap === "start" ? [{ imya: "Друг", sloi: bashnyaDruga }]
+    : etap === "itog" ? [{ imya: "Вы", sloi }, { imya: "Друг", sloi: bashnyaDruga }] : null;
   let W = 0, HH = 0, dpr = 1, baza = 1;       // экран и масштаб поля
   let cam = 0, zoom = 1, pol = 0, proshlo = 0; // камера: подъём, приближение, где стоит бургер
+  let levyj = 0, celPol = 0;                   // карточка сбоку занимает место слева, куда придёт стол
 
   const osnova = { x: -S.START / 2, w: S.START };
   const verh = () => sloi[sloi.length - 1] || osnova;
@@ -40,13 +43,16 @@
     if (etap === "igra" || etap === "padenie") {
       c = Math.max(0, vysota() - (p - HH * 0.52) / z);
     } else {
-      const karta = $(etap === "start" ? "igStart" : "igFinal");
+      const karta = ["igMoi", "igStart", "igFinal"].map($).find((k) => !k.hidden) || $("igFinal");
       // Карточка снизу: бургер стоит над ней. Карточка сбоку (широкий экран): бургеру вся высота
-      const sboku = karta.offsetLeft + karta.offsetWidth < W / 2 - 100;
+      const sboku = karta.offsetLeft + karta.offsetWidth < W / 2 - Math.min(100, 100 * baza);
       if (karta.offsetHeight && !sboku) p = HH - karta.offsetHeight - 16 - 28;
+      levyj = sboku ? karta.offsetLeft + karta.offsetWidth : 0;
       const mesto = p - (etap === "start" ? 76 : 84);
-      z = Math.min(baza, mesto / (vysota() + R.vysotaKryshki(verh().w) + 8));
+      // Прежний рекорд тоже в кадре: видно, сколько до него осталось
+      z = Math.min(baza, mesto / Math.max(vysota() + R.vysotaKryshki(verh().w) + 8, etap === "itog" ? BULKA + nachalnyj * H : 0));
     }
+    celPol = p;
     cam += (c - cam) * dolya; zoom += (z - zoom) * dolya; pol += (p - pol) * dolya;
   }
 
@@ -57,6 +63,11 @@
     if (niz < HH) {
       g.fillStyle = C.tile; g.fillRect(0, niz, W, HH - niz);
       g.fillStyle = C.coal; g.fillRect(0, niz, W, 3);
+    }
+    const dvoe = para();
+    if (dvoe) { // над башнями место для ценника и разницы
+      P.risuj(g, dvoe, { cx: (levyj + W) / 2, shirina: W - levyj, stol: niz, mesto: celPol - (dvoe.length > 1 ? 134 : 106), baza, t: tiho.matches ? P.VSE : vremya });
+      return;
     }
     if (etap !== "start") otmetki(niz);
 
@@ -106,7 +117,7 @@
   }
 
   function shag(dt) {
-    vozrast += dt; sel += dt;
+    vozrast += dt; sel += dt; vremya += dt;
     if (slova && (slova.t += dt) > 0.8) slova = null;
     kuski.forEach((k) => { k.vy += 1500 * dt; k.y += k.vy * dt; k.x += k.vx * dt; k.a += k.va * dt; });
     kuski = kuski.filter((k) => k.y < -cam + HH / zoom);
@@ -132,11 +143,11 @@
   }
 
   function nachat() {
-    if (konec || !popytka) { popytka = 0; luchshaya = []; spor = ""; konec = false; }
+    if (konec || !popytka) { popytka = 0; luchshaya = []; spor = ""; konec = false; doSerii = Rek.rekord(); }
     popytka++;
     $("igPopytka").textContent = `Попытка ${popytka} из ${S.POPYTOK}`; $("igPopytka").hidden = false;
     etap = "igra"; sloi = []; kuski = []; slova = null; krysha = null; ryad = 0; vozrast = 0; proshlo = 0;
-    nachalnyj = rekord;
+    nachalnyj = Rek.rekord(); Rek.knopka(false);
     $("igStart").hidden = $("igFinal").hidden = true;
     $("igScore").hidden = false; $("igScore").textContent = "0";
   }
@@ -162,22 +173,26 @@
   }
 
   function itog() {
-    const n = sloi.length, novyj = n > rekord;
+    const n = sloi.length, novyj = n > nachalnyj;
     stat("Сыграли", korzina(n));
-    etap = "itog";
-    if (novyj) { rekord = n; try { localStorage.setItem(KEY, String(n)); } catch (e) { /* без памяти */ } }
+    etap = "itog"; vremya = 0;
+    Rek.dobavit(n); Rek.knopka(true, novyj);
     if (n > luchshaya.length) luchshaya = sloi.slice();
     const best = luchshaya.length, estEshe = popytka < S.POPYTOK;
     spor = S.itogSpora(best, popytka, drug);
     konec = !!spor || !estEshe;
+    if (konec) sloi = luchshaya; // в зачёт идёт лучшая: её и показываем
     if (spor) stat("Чем кончился спор", spor === "vyshe" ? "Обошёл друга" : spor === "rovno" ? "Ничья" : "Друг выше");
 
-    $("igTitle").textContent = spor === "vyshe" ? "Ваша башня выше" : spor === "rovno" ? "Ничья" : spor === "nizhe" ? "Башня друга выше" : S.sloev(konec ? best : n);
-    $("igNote").textContent = spor === "rovno" ? `У вас по ${S.sloev(best)}. Нужен ещё один слой.`
-      : spor ? `У вас ${S.sloev(best)}, у друга ${drug}.`
-      : konec ? (best ? "Это ваша лучшая башня. Теперь очередь друга." : "Ни один слой не удержался. Попробуйте ещё раз.")
-      : [novyj && n ? "Это ваш новый рекорд." : best > n ? `Лучшая башня: ${S.sloev(best)}.` : "",
-        drug ? `У друга ${S.sloev(drug)}.` : "", `Осталось попыток: ${S.POPYTOK - popytka}.`].filter(Boolean).join(" ");
+    $("igTitle").textContent = spor === "vyshe" ? "Ваша башня выше" : spor === "rovno" ? "Ничья" : spor === "nizhe" ? "Башня друга выше"
+      : novyj && nachalnyj && !drug ? "Новый рекорд" : S.sloev(konec ? best : n);
+    const vysokaya = novyj && nachalnyj && !drug ? S.sloev(n) + "." : "", ostalos = `Осталось попыток: ${S.POPYTOK - popytka}.`;
+    const svoj = novyj && nachalnyj ? "Это ваш новый рекорд." : "";
+    $("igNote").textContent = (spor === "rovno" ? [`У вас по ${S.sloev(best)}. Нужен ещё один слой.`, svoj]
+      : spor ? [`У вас ${S.sloev(best)}, у друга ${drug}.`, svoj]
+      : konec ? (best ? [vysokaya, S.oRekorde(best, doSerii), "Теперь очередь друга."] : ["Ни один слой не удержался. Попробуйте ещё раз."])
+      : drug ? [n === drug ? "Вровень с другом, нужен ещё один слой." : `До башни друга ${S.sloev(drug - n)}.`, svoj, ostalos]
+      : [vysokaya, S.oRekorde(n, nachalnyj), ostalos]).filter(Boolean).join(" ");
 
     // Пока есть попытки, главное играть дальше. В конце главное отправить другу.
     const snova = $("igAgain"), drugu = $("igFriend");
@@ -226,17 +241,18 @@
   // Первый экран: готовый бургер, чтобы сразу было ясно, что собираем
   if (drug) {
     $("igZag").textContent = "Друг вызывает вас";
-    $("igCall").textContent = `Его башня: ${S.sloev(drug)}.`; $("igCall").hidden = false;
+    $("igCall").textContent = `Его башня: ${S.sloev(drug)}. Обойдёте?`; $("igCall").hidden = false;
     $("igKak").textContent = "У вас 3 попытки. Постройте выше и отправьте ему итог.";
     $("igPlay").textContent = "Принять вызов";
   }
   [0, 6, -4, 3, -2].forEach((d, i) => sloi.push({ vid: S.vid(i), ox: osnova.x + d, ow: S.START, x: osnova.x + d, w: S.START }));
   krysha = { y: 0, v: 0 };
+  Rek.knopka(true);
   razmer();
   requestAnimationFrame(kadr);
 
   // Для проверки на своём компьютере: что сейчас в игре
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    window.Proba = { kasanie, shag, risuj, vid: () => ({ etap, popytka, spor, konec, best: luchshaya.length, n: sloi.length, verh: verh(), x: S.mesto(vozrast * 1000, sloi.length) - verh().w / 2, ryad }) };
+    window.Proba = { kasanie, shag, risuj, mesto: (n, t) => S.mesto(t, n), vid: () => ({ etap, popytka, spor, konec, best: luchshaya.length, n: sloi.length, verh: verh(), x: S.mesto(vozrast * 1000, sloi.length) - verh().w / 2, ryad }) };
   }
 })();

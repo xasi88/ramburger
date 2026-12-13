@@ -21,8 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/base.css?v=a9003a6a">
-  <link rel="stylesheet" href="igra.css?v=a9003a6a">
+  <link rel="stylesheet" href="../css/base.css?v=94f40541">
+  <link rel="stylesheet" href="igra.css?v=94f40541">
 </head>
 <body class="ig">
   <!-- Игра «Башня»: слои ездят над бургером, касание роняет слой. Правила счёта: schet.js, рисунок: risunok.js. -->
@@ -30,6 +30,7 @@
 
   <a class="ig-back" href="../" aria-label="Вернуться в меню"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Меню</a>
   <p class="ig-popytka" id="igPopytka" hidden></p>
+  <button class="ig-rekord" type="button" id="igRekord" hidden></button>
   <p class="ig-score" id="igScore" aria-hidden="true" hidden>0</p>
 
   <section class="ig-card" id="igStart">
@@ -53,16 +54,26 @@
     <p class="ig-hint" id="igStorisKak">Для сторис скопируем ссылку на меню. Вставьте её наклейкой «Ссылка».</p>
   </section>
 
+  <!-- Лучшие башни гостя: rekordy.js -->
+  <section class="ig-card" id="igMoi" hidden>
+    <h2>Ваши лучшие башни</h2>
+    <ol class="ig-spisok" id="igSpisok"></ol>
+    <p class="ig-hint">Список хранится только на этом телефоне.</p>
+    <button class="btn btn-main btn-wide" type="button" id="igNazad">Назад</button>
+  </section>
+
   <div class="toast" id="igToast" role="status"></div>
   <noscript><p class="ig-card">Чтобы играть, включите JavaScript.</p></noscript>
 
-  <script src="../js/stats.js?v=a9003a6a"></script>
-  <script src="../data/menu.js?v=a9003a6a"></script>
-  <script src="../data/zapas.js?v=a9003a6a"></script>
-  <script src="../js/live.js?v=a9003a6a"></script>
-  <script src="schet.js?v=a9003a6a"></script>
-  <script src="risunok.js?v=a9003a6a"></script>
-  <script src="kartinka.js?v=a9003a6a"></script>
-  <script src="igra.js?v=a9003a6a"></script>
+  <script src="../js/stats.js?v=94f40541"></script>
+  <script src="../data/menu.js?v=94f40541"></script>
+  <script src="../data/zapas.js?v=94f40541"></script>
+  <script src="../js/live.js?v=94f40541"></script>
+  <script src="schet.js?v=94f40541"></script>
+  <script src="risunok.js?v=94f40541"></script>
+  <script src="kartinka.js?v=94f40541"></script>
+  <script src="para.js?v=94f40541"></script>
+  <script src="rekordy.js?v=94f40541"></script>
+  <script src="igra.js?v=94f40541"></script>
 </body>
 </html>

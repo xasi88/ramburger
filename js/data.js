@@ -38,11 +38,12 @@
   src.menu.forEach((g) => g.items.forEach((it) => { all[it.id] = it; }));
 
   // Подарки к заказу (2026-12-13): ступени по возрастанию суммы, [{ key, from, qty, name, label, item }]. label: «2 × Кола».
-  const gifts = () => (O.gifts || []).map(gift).filter(Boolean);
+  const gifts = () => (O.gifts || []).map((g) => gift(g)).filter(Boolean);
   // Ступени нет: блюда нет, оно удалено, без названия или «нет в наличии», размер другой.
-  function gift(g) {
+  // past: подарок из уже отправленного заказа (чек): блюдо могли убрать из меню, имя всё равно нужно
+  function gift(g, past) {
     const [id, o] = g.key.split("@"), it = all[id];
-    if (!it || it.off || it.deleted || !String(it.name || "").trim()) return null;
+    if (!it || (past !== true && (it.off || it.deleted)) || !String(it.name || "").trim()) return null;
     const opts = it.options && it.options.length;
     if (opts ? !it.options[o] : o !== undefined) return null;
     const name = opts ? `${it.name}, ${it.options[o].name.toLowerCase()}` : it.name;
@@ -78,6 +79,7 @@
     bonus: () => (live(promos.bonus) && promos.bonus.percent > 0 ? promos.bonus : null),
     deliveryText,
     gifts,
+    giftPast: (g) => gift(g, true),
     // Заказ можно отправить: кафе открыто или ночью заказы принимают
     openNow: (date) => window.Live.openNow(window.CAFE, date),
     canOrder: (date) => O.night || window.Live.openNow(window.CAFE, date),
