@@ -37,7 +37,7 @@
     <div class="rows">
       ${row("tel:+" + C.phone, ico.phone, esc(C.phoneText), `${esc(C.place)} · принимает заказы с сайта`, false)}
       ${row(`https://instagram.com/${C.instagram}`, ico.ig, "@" + esc(C.instagram), "Instagram", true)}
-      ${row("igra/", ico.bashnya, "Игра «Башня»", "Соберите самый высокий бургер", false)}
+      ${row("igra/", ico.bashnya, "Игра «Башня»", "На двоих: кто построит выше", false)}
       <div class="row"><i>${ico.clock}</i><div><b>${esc(C.hours)}</b><span>${esc(window.Data.deliveryText())}${window.ORDER.places.length ? ": " + esc(window.ORDER.places.map((p) => p.name).join(", ")) : ""}</span></div><span></span></div>
     </div>
     <div class="cafe-cta">

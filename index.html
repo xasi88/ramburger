@@ -43,13 +43,13 @@
 
   <!-- Правки админки: запрос к базе уходит сразу, пока грузится страница -->
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-  <script src="js/live.js?v=72d5882a" data-early></script>
+  <script src="js/live.js?v=be7e74d4" data-early></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=72d5882a">
-  <link rel="stylesheet" href="css/menu.css?v=72d5882a">
-  <link rel="stylesheet" href="css/views.css?v=72d5882a">
+  <link rel="stylesheet" href="css/base.css?v=be7e74d4">
+  <link rel="stylesheet" href="css/menu.css?v=be7e74d4">
+  <link rel="stylesheet" href="css/views.css?v=be7e74d4">
 </head>
 <body>
   <noscript>
@@ -81,6 +81,11 @@
           <p class="menu-tekst-lead">Суши и фастфуд. Каждый день 11:00 - 23:00. Доставка: Валерик 150 ₽, Гихи 300 ₽, Катар-Юрт 300 ₽, Другое село, можно забрать с собой. Заказ в WhatsApp +7 928 002-68-80.</p>
           <!-- /intro-tekstom -->
           </div>
+          <!-- Игра на двоих (igra/): на виду сразу под первым экраном (2026-12-13) -->
+          <a class="spor" href="igra/?otkuda=menu">
+            <span class="spor-tekst"><b>Кто построит выше?</b><span>Игра на двоих: по&nbsp;3&nbsp;попытки у&nbsp;каждого</span><i>Играть</i></span>
+            <span class="spor-art" aria-hidden="true"><img src="img/bashnya.webp" width="300" height="330" alt=""><img class="spor-sloj" src="img/bashnya-sloj.webp" width="130" height="30" alt=""></span>
+          </a>
           <nav class="chips" id="chips" aria-label="Разделы меню"><div class="chips-track" id="chipsTrack"><span class="chips-pill" id="chipsPill"></span></div></nav>
           <div id="groups">
           <!-- menu-tekstom -->
@@ -178,10 +183,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <span class="flyer" id="flyer" aria-hidden="true"></span>
 
-  <script src="data/menu.js?v=72d5882a"></script>
+  <script src="data/menu.js?v=be7e74d4"></script>
   <!-- Запасная копия правок кафе: меню берёт её, когда база не ответила (js/boot.js) -->
-  <script src="data/zapas.js?v=72d5882a"></script>
+  <script src="data/zapas.js?v=be7e74d4"></script>
   <!-- boot.js ждёт правки админки из базы (js/live.js в head) и потом подключает остальной код меню -->
-  <script src="js/boot.js?v=72d5882a"></script>
+  <script src="js/boot.js?v=be7e74d4"></script>
 </body>
 </html>

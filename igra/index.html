@@ -4,34 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Игра «Башня» · Рамбургер</title>
-  <meta name="description" content="Соберите самый высокий бургер одним пальцем. Игра кафе «Рамбургер».">
+  <meta name="description" content="Кто построит башню из бургера выше? Игра на двоих от кафе «Рамбургер».">
   <meta name="robots" content="noindex, nofollow">
   <!-- Картинка и подпись ссылки, когда гость вызывает друга в WhatsApp -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
-  <meta property="og:title" content="Игра «Башня» · Рамбургер">
-  <meta property="og:description" content="Соберите бургер выше, чем у друга. Одним пальцем.">
+  <meta property="og:title" content="Кто построит башню выше?">
+  <meta property="og:description" content="Вас вызывает друг. 3 попытки, играть одним пальцем.">
   <meta property="og:url" content="https://ramburger.ru/igra/">
-  <meta property="og:image" content="https://ramburger.ru/img/og.jpg">
+  <meta property="og:image" content="https://ramburger.ru/igra/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#EFB017">
   <link rel="icon" href="../img/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/base.css?v=72d5882a">
-  <link rel="stylesheet" href="igra.css?v=72d5882a">
+  <link rel="stylesheet" href="../css/base.css?v=be7e74d4">
+  <link rel="stylesheet" href="igra.css?v=be7e74d4">
 </head>
 <body class="ig">
   <!-- Игра «Башня»: слои ездят над бургером, касание роняет слой. Правила счёта: schet.js, рисунок: risunok.js. -->
   <canvas class="ig-pole" id="igPole" aria-label="Поле игры: коснитесь, чтобы уронить слой"></canvas>
 
   <a class="ig-back" href="../" aria-label="Вернуться в меню"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Меню</a>
+  <p class="ig-popytka" id="igPopytka" hidden></p>
   <p class="ig-score" id="igScore" aria-hidden="true" hidden>0</p>
 
   <section class="ig-card" id="igStart">
-    <h1>Башня</h1>
-    <p>Соберите самый высокий бургер. Коснитесь экрана, когда слой точно над башней: всё, что торчит, срежется.</p>
+    <h1 id="igZag">Кто построит выше?</h1>
     <p class="ig-call" id="igCall" hidden></p>
+    <p id="igKak">У вас 3 попытки. Лучшую башню отправьте другу: пусть попробует построить выше.</p>
+    <p class="ig-hint">Коснитесь экрана, когда слой точно над башней. Что торчит, срежется.</p>
     <button class="btn btn-main btn-wide" type="button" id="igPlay">Играть</button>
     <p class="ig-ym">Сайт считает посещения через Яндекс Метрику и использует cookies.</p>
   </section>
@@ -40,15 +45,20 @@
     <h2 id="igTitle"></h2>
     <p id="igNote"></p>
     <button class="btn btn-main btn-wide" type="button" id="igAgain">Ещё раз</button>
-    <a class="btn btn-wa btn-wide" id="igFriend" target="_blank" rel="noopener">Вызвать друга в WhatsApp</a>
+    <a class="btn btn-wa btn-wide" id="igFriend" target="_blank" rel="noopener"></a>
+    <div class="ig-ryad" id="igRyad">
+      <button class="btn btn-soft" type="button" id="igFoto">В сторис</button>
+      <a class="btn btn-soft" id="igEda" href="../">Выбрать еду</a>
+    </div>
   </section>
 
   <div class="toast" id="igToast" role="status"></div>
   <noscript><p class="ig-card">Чтобы играть, включите JavaScript.</p></noscript>
 
-  <script src="../js/stats.js?v=72d5882a"></script>
-  <script src="schet.js?v=72d5882a"></script>
-  <script src="risunok.js?v=72d5882a"></script>
-  <script src="igra.js?v=72d5882a"></script>
+  <script src="../js/stats.js?v=be7e74d4"></script>
+  <script src="schet.js?v=be7e74d4"></script>
+  <script src="risunok.js?v=be7e74d4"></script>
+  <script src="kartinka.js?v=be7e74d4"></script>
+  <script src="igra.js?v=be7e74d4"></script>
 </body>
 </html>

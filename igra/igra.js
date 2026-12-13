@@ -1,12 +1,13 @@
 // Игра «Башня»: ход игры, камера, касания, карточки. Счёт: schet.js, рисунок: risunok.js.
 // Версия 1.16.0 (2026-12-13): рекорд живёт на телефоне гостя, общей таблицы и призов нет.
+// Версия 1.17.0 (2026-12-13): спор двух друзей, по 3 попытки, в зачёт идёт лучшая башня (S.itogSpora).
 
 (function () {
   const S = window.Schet, R = window.Risunok, C = R.C, H = S.VYSOTA, BULKA = 30;
   const $ = (id) => document.getElementById(id);
   const pole = $("igPole"), g = pole.getContext("2d");
   const tiho = matchMedia("(prefers-reduced-motion: reduce)");
-  const KEY = "ramburger-bashnya", SAJT = "https://ramburger.ru/igra/";
+  const KEY = "ramburger-bashnya";
   const drug = S.vyzov(location.search);
 
   const stat = (chto, skolko) => { if (window.Stats) window.Stats.game(chto, skolko); };
@@ -17,6 +18,8 @@
 
   // etap: start (карточка «Играть»), igra, padenie (последний слой упал, летит булка), itog
   let etap = "start", sloi = [], kuski = [], slova = null, ryad = 0, vozrast = 0, sel = 1, krysha = null, nachalnyj = 0;
+  // Спор: которая попытка идёт, лучшая башня (слои нужны для картинки), чем кончилось
+  let popytka = 0, luchshaya = [], spor = "", konec = false;
   let W = 0, HH = 0, dpr = 1, baza = 1;       // экран и масштаб поля
   let cam = 0, zoom = 1, pol = 0, proshlo = 0; // камера: подъём, приближение, где стоит бургер
 
@@ -129,6 +132,9 @@
   }
 
   function nachat() {
+    if (konec || !popytka) { popytka = 0; luchshaya = []; spor = ""; konec = false; }
+    popytka++;
+    $("igPopytka").textContent = `Попытка ${popytka} из ${S.POPYTOK}`; $("igPopytka").hidden = false;
     etap = "igra"; sloi = []; kuski = []; slova = null; krysha = null; ryad = 0; vozrast = 0; proshlo = 0;
     nachalnyj = rekord;
     $("igStart").hidden = $("igFinal").hidden = true;
@@ -160,16 +166,32 @@
     stat("Сыграли", korzina(n));
     etap = "itog";
     if (novyj) { rekord = n; try { localStorage.setItem(KEY, String(n)); } catch (e) { /* без памяти */ } }
-    $("igTitle").textContent = S.sloev(n);
-    $("igNote").textContent = drug && n > drug ? `Вы обошли друга: у него ${S.sloev(drug)}.`
-      : drug ? (n === drug ? "Столько же, сколько у друга. Нужен ещё один слой." : `До друга не хватило: ${S.sloev(drug - n)}.`)
-      : !n ? "Ни один слой не удержался. Попробуйте ещё раз."
-      : novyj ? "Это ваш новый рекорд." : n === rekord ? "Вы повторили свой рекорд." : `Ваш рекорд: ${S.sloev(rekord)}.`;
-    const text = `У меня бургер в ${S.sloev(n)}. Соберёшь выше? ${SAJT}?vyzov=${n}`;
-    $("igFriend").href = "https://wa.me/?text=" + encodeURIComponent(text);
-    $("igFriend").hidden = !n;
+    if (n > luchshaya.length) luchshaya = sloi.slice();
+    const best = luchshaya.length, estEshe = popytka < S.POPYTOK;
+    spor = S.itogSpora(best, popytka, drug);
+    konec = !!spor || !estEshe;
+    if (spor) stat("Чем кончился спор", spor === "vyshe" ? "Обошёл друга" : spor === "rovno" ? "Ничья" : "Друг выше");
+
+    $("igTitle").textContent = spor === "vyshe" ? "Ваша башня выше" : spor === "rovno" ? "Ничья" : spor === "nizhe" ? "Башня друга выше" : S.sloev(konec ? best : n);
+    $("igNote").textContent = spor === "rovno" ? `У вас по ${S.sloev(best)}. Нужен ещё один слой.`
+      : spor ? `У вас ${S.sloev(best)}, у друга ${drug}.`
+      : konec ? (best ? "Это ваша лучшая башня. Теперь очередь друга." : "Ни один слой не удержался. Попробуйте ещё раз.")
+      : [novyj && n ? "Это ваш новый рекорд." : best > n ? `Лучшая башня: ${S.sloev(best)}.` : "",
+        drug ? `У друга ${S.sloev(drug)}.` : "", `Осталось попыток: ${S.POPYTOK - popytka}.`].filter(Boolean).join(" ");
+
+    // Пока есть попытки, главное играть дальше. В конце главное отправить другу.
+    const snova = $("igAgain"), drugu = $("igFriend");
+    snova.textContent = !konec ? "Следующая попытка" : spor ? "Реванш" : "Играть заново";
+    drugu.textContent = spor ? "Отправить итог другу" : "Вызвать друга в WhatsApp";
+    drugu.href = "https://wa.me/?text=" + encodeURIComponent(spor ? S.tekstItoga(spor, best, drug) : S.tekstVyzova(best));
+    drugu.hidden = spor ? false : !!drug || !best;
+    const glavnaya = konec && !drugu.hidden;
+    snova.className = "btn btn-wide " + (glavnaya ? "btn-soft" : "btn-main");
+    $("igFinal").insertBefore(glavnaya ? drugu : snova, $("igNote").nextSibling);
+    $("igRyad").hidden = !konec || !best;
+    $("igPopytka").hidden = true;
     $("igScore").hidden = true; $("igFinal").hidden = false;
-    $("igAgain").focus({ preventScroll: true });
+    (glavnaya ? drugu : snova).focus({ preventScroll: true });
   }
 
   let toastT = 0;
@@ -184,17 +206,29 @@
   });
   $("igPlay").addEventListener("click", nachat);
   $("igAgain").addEventListener("click", nachat);
-  // Пока игры нет на сайте, ссылка для друга никуда не ведёт: не отправляем
+  // На своём компьютере вызов не отправляем: ссылка в нём ведёт на сайт
   $("igFriend").addEventListener("click", (e) => {
-    if (location.hostname !== "ramburger.ru") { e.preventDefault(); skazat("Вызов заработает, когда игра будет на сайте"); return; }
-    stat("Вызвали друга", korzina(sloi.length));
+    if (location.hostname !== "ramburger.ru") { e.preventDefault(); skazat("Вызов отправляется только с сайта кафе"); return; }
+    stat(spor ? "Отправили итог" : "Вызвали друга", korzina(luchshaya.length));
+  });
+  $("igEda").addEventListener("click", () => stat("Пошли выбирать еду", "После игры"));
+  $("igFoto").addEventListener("click", async () => {
+    const kak = await window.Kartinka.otdat(luchshaya);
+    if (kak && kak !== "otmena") stat("Картинка для сторис", korzina(luchshaya.length));
+    if (kak === "sohranili") skazat("Картинка сохранена на телефон");
+    if (!kak) skazat("Не получилось. Попробуйте ещё раз.");
   });
   addEventListener("resize", razmer);
 
-  stat("Открыли игру", drug ? "По вызову друга" : "Без вызова");
+  stat("Открыли игру", drug ? "По вызову друга" : /[?&]otkuda=menu(?:&|$)/.test(location.search) ? "С главного экрана" : "Без вызова");
 
   // Первый экран: готовый бургер, чтобы сразу было ясно, что собираем
-  if (drug) { $("igCall").textContent = `Вас вызвал друг. Его рекорд: ${S.sloev(drug)}.`; $("igCall").hidden = false; }
+  if (drug) {
+    $("igZag").textContent = "Друг вызывает вас";
+    $("igCall").textContent = `Его башня: ${S.sloev(drug)}.`; $("igCall").hidden = false;
+    $("igKak").textContent = "У вас 3 попытки. Постройте выше и отправьте ему итог.";
+    $("igPlay").textContent = "Принять вызов";
+  }
   [0, 6, -4, 3, -2].forEach((d, i) => sloi.push({ vid: S.vid(i), ox: osnova.x + d, ow: S.START, x: osnova.x + d, w: S.START }));
   krysha = { y: 0, v: 0 };
   razmer();
@@ -202,6 +236,6 @@
 
   // Для проверки на своём компьютере: что сейчас в игре
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    window.Proba = { kasanie, shag, risuj, vid: () => ({ etap, n: sloi.length, verh: verh(), x: S.mesto(vozrast * 1000, sloi.length) - verh().w / 2, ryad }) };
+    window.Proba = { kasanie, shag, risuj, vid: () => ({ etap, popytka, spor, konec, best: luchshaya.length, n: sloi.length, verh: verh(), x: S.mesto(vozrast * 1000, sloi.length) - verh().w / 2, ryad }) };
   }
 })();

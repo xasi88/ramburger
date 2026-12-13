@@ -51,5 +51,26 @@
     return m ? Number(m[1]) : 0;
   }
 
-  root.Schet = { POLE, START, VYSOTA, ROVNO, vid, skorost, mesto, uronit, sloev, vyzov };
+  // Спор двух друзей (2026-12-13): у каждого 3 попытки, в зачёт идёт лучшая башня.
+  // На что спорят, решают сами друзья: в игре и в сообщениях об этом ни слова (решение автора).
+  const POPYTOK = 3;
+  const SAJT = "https://ramburger.ru/igra/";
+
+  // Кто выше: "vyshe" (обошли друга, сразу), "rovno", "nizhe" (после третьей попытки), "": спор ещё идёт
+  function itogSpora(luchshaya, popytka, drug) {
+    if (!drug) return "";
+    if (luchshaya > drug) return "vyshe";
+    if (popytka < POPYTOK) return "";
+    return luchshaya === drug ? "rovno" : "nizhe";
+  }
+
+  // Сообщения другу. Ссылка несёт высоту, которую надо обойти. Проиграли: ссылка без высоты, друг строит заново.
+  const tekstVyzova = (n) => `Кто построит башню выше? У меня ${sloev(n)}, у тебя ${POPYTOK} попытки. ${SAJT}?vyzov=${n}`;
+  function tekstItoga(itog, n, drug) {
+    if (itog === "vyshe") return `Моя башня выше: у меня ${sloev(n)}, у тебя ${drug}. Отыграешься? ${SAJT}?vyzov=${n}`;
+    if (itog === "rovno") return `Ничья: у нас по ${sloev(n)}. Построишь выше? ${SAJT}?vyzov=${n}`;
+    return `Твоя башня выше: у тебя ${sloev(drug)}, у меня ${n}. Давай ещё раз: ${SAJT}`;
+  }
+
+  root.Schet = { POLE, START, VYSOTA, ROVNO, POPYTOK, vid, skorost, mesto, uronit, sloev, vyzov, itogSpora, tekstVyzova, tekstItoga };
 })(window);

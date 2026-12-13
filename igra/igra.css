@@ -33,6 +33,12 @@
 .ig-score.ig-bump { animation: ig-bump 0.28s var(--spring); }
 @keyframes ig-bump { 40% { transform: translateX(-50%) scale(1.12); } }
 
+/* Которая попытка: справа вверху, напротив кнопки «Меню» */
+.ig-popytka {
+  position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; min-height: 44px;
+  display: flex; align-items: center; font-weight: 800; font-size: 15px; pointer-events: none;
+}
+
 .ig-card {
   position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(16px + var(--safe-b)); max-width: 420px; margin: 0 auto;
   display: grid; gap: 12px; padding: 20px; border-radius: 18px; background: var(--cream); box-shadow: var(--shadow-lift);
@@ -42,6 +48,9 @@
 .ig-card h1, .ig-card h2 { font: 800 30px/1.1 var(--head); }
 .ig-card h2 { font-family: var(--body); }
 .ig-card p { font-size: 16px; color: var(--tobacco); }
+.ig-card .ig-hint { font-size: 14px; line-height: 1.4; }
+.ig-ryad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ig-ryad .btn { padding: 0 8px; font-size: 15px; }
 .ig-card .ig-ym { font-size: 12px; line-height: 1.35; }
 .ig-card .ig-call { padding: 10px 14px; border-radius: 12px; background: var(--tile); color: var(--coal); font-weight: 700; }
 
