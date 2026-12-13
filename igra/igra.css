@@ -1,0 +1,51 @@
+/* Игра «Башня». Цвета кафе из css/base.css, цвета еды как на рисунках блюд (js/icons.js) */
+
+:root {
+  --ig-bun: #E8902A;
+  --ig-bun-light: #F6AE52;
+  --ig-sesame: #FFE7B0;
+  --ig-leaf: #6DB33F;
+  --ig-leaf-light: #A5D66B;
+  --ig-meat: #5B2E14;
+  --ig-meat-light: #7C4522;
+  --ig-cheese: #FFDC5E;
+  --ig-tomato: #E5482F;
+  --ig-tomato-light: #F58A6B;
+  --ig-onion: #FFF8EC;
+}
+
+.ig { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ig-pole { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.ig-back {
+  position: absolute; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); left: 16px;
+  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 12px;
+  background: var(--cream); box-shadow: var(--shadow); font-weight: 700; font-size: 15px; text-decoration: none;
+}
+.ig-back svg { width: 24px; height: 24px; stroke-width: 2.4; }
+
+/* Счёт на чёрной плашке: ценник кафе */
+.ig-score {
+  position: absolute; z-index: 1; top: calc(72px + env(safe-area-inset-top, 0px)); left: 50%; min-width: 76px; padding: 8px 16px;
+  border-radius: 12px; background: var(--coal); color: #fff; text-align: center; pointer-events: none;
+  font: 800 44px/1 var(--body); font-variant-numeric: tabular-nums; transform: translateX(-50%);
+}
+.ig-score.ig-bump { animation: ig-bump 0.28s var(--spring); }
+@keyframes ig-bump { 40% { transform: translateX(-50%) scale(1.12); } }
+
+.ig-card {
+  position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(16px + var(--safe-b)); max-width: 420px; margin: 0 auto;
+  display: grid; gap: 12px; padding: 20px; border-radius: 18px; background: var(--cream); box-shadow: var(--shadow-lift);
+  animation: ig-up 0.45s var(--ease) both;
+}
+@keyframes ig-up { from { opacity: 0; transform: translateY(24px); } }
+.ig-card h1, .ig-card h2 { font: 800 30px/1.1 var(--head); }
+.ig-card h2 { font-family: var(--body); }
+.ig-card p { font-size: 16px; color: var(--tobacco); }
+.ig-card .ig-ym { font-size: 12px; line-height: 1.35; }
+.ig-card .ig-call { padding: 10px 14px; border-radius: 12px; background: var(--tile); color: var(--coal); font-weight: 700; }
+
+/* Широкий и невысокий экран (Surface): карточка сбоку, бургер виден целиком */
+@media (min-width: 900px) and (max-height: 820px) {
+  .ig-card { left: 24px; right: auto; bottom: auto; top: 50%; width: 350px; margin: 0; translate: 0 -50%; }
+}

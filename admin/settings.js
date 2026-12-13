@@ -2,7 +2,7 @@
 // Вид настроек: js/live.js (order, sections). Запись в базу: admin.js (setOrder, addSection, removeSection).
 // Экраны блюд и общий список: ui.js. Отсюда он берёт только кнопку настроек и форму нового раздела.
 
-import { createGifts } from "./gifts.js?v=48131856";
+import { createGifts } from "./gifts.js?v=72d5882a";
 
 export function createSettings(h) {
   // h: { openSheet, closeSheet, toast, esc, num, act, get: () => меню с правками }

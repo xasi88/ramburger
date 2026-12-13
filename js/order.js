@@ -13,6 +13,7 @@ window.OrderView = (function () {
   const one = (list, name) => (list.length === 1 ? name(list[0]) : "");
   // sent: гость нажал «Отправить заказ», ждём ответа «Заказ отправлен?» (2026-11-14, против двойных заказов)
   const state = { mode: "delivery", place: one(O.places, (p) => p.name), pay: one(O.pay, (x) => x), time: "", addr: "", note: "", sent: false };
+  let zhdet = false; // заказ отправлен, гость ждёт: в пустой корзине предлагаем игру (igra/)
   // Поля заказа живут в памяти телефона гостя (localStorage, 2026-12-06; раньше память вкладки):
   // второй заказ без ввода, село, адрес и оплата уже стоят. В сеть и в Метрику эта память не уходит.
   const FORM = "ramburger-order", OLD = 12 * 3600 * 1000;
@@ -57,6 +58,7 @@ window.OrderView = (function () {
         <h2>Пока пусто</h2>
         <p>Добавьте блюда кнопкой «+». Заказ уйдёт в WhatsApp кафе готовым сообщением.</p>
         ${side ? "" : '<a class="btn btn-main" href="#menu">Открыть меню</a>'}
+        <a class="btn btn-soft" href="igra/" data-igra hidden>Сыграть, пока готовим</a>
       </div>
       <div data-full hidden>
         <ul class="o-list" data-list></ul>
@@ -135,7 +137,7 @@ window.OrderView = (function () {
       if (e.target.closest("[data-clear]")) { cart.clear(); toast("Заказ очищен"); return; }
       if (e.target.closest("[data-sent-yes]")) {
         remember();
-        state.note = ""; state.time = ""; noteOpen = false;
+        state.note = ""; state.time = ""; noteOpen = false; zhdet = true;
         cart.clear(); toast("Корзина очищена. Спасибо за заказ!");
         return;
       }
@@ -232,6 +234,7 @@ window.OrderView = (function () {
     mounts.forEach((el) => {
       const q = (s) => el.querySelector(s);
       q("[data-empty]").hidden = lines.length > 0;
+      q("[data-igra]").hidden = !zhdet;
       q("[data-full]").hidden = !lines.length;
       q("[data-list]").innerHTML = lines.map(({ key, info, qty }) => `
         <li class="o-line"><span class="art">${art(info.art)}</span>

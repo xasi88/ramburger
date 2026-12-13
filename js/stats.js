@@ -73,7 +73,7 @@ window.Stats = (function () {
     const what = a.matches("[data-install]") ? "Нажали «Установить»"
       : href.startsWith("tel:") ? "Позвонили"
       : href.includes("instagram.com") ? "Открыли Instagram"
-      : href.startsWith("https://wa.me/") && !a.matches("[data-send]") ? "Написали в WhatsApp без заказа" : "";
+      : /^https:\/\/wa\.me\/\d/.test(href) && !a.matches("[data-send]") ? "Написали в WhatsApp без заказа" : "";
     if (what) send({ "Связь с кафе": what });
   });
   addEventListener("appinstalled", () => send({ "Связь с кафе": "Установили на телефон" }));
@@ -82,6 +82,8 @@ window.Stats = (function () {
   return {
     screen,
     search,
+    // Игра «Башня» (igra/): что сделали и подробность, например «Сыграли» -> «10-19 слоёв»
+    game: (what, detail) => send({ "Игра «Башня»": { [what]: detail } }),
     section: (title) => send({ "Раздел меню": title }),
     opened: (id) => { const it = window.Cart.byId[id]; if (it) send({ "Открыли блюдо": it.name }); },
     added(key) {
