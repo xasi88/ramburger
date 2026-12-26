@@ -90,8 +90,9 @@ window.Stats = (function () {
       const d = dish(key);
       if (d) send({ "Добавили в корзину": d[1] ? { [d[0]]: d[1] } : d[0] });
     },
-    // Заказ: блюдо, размер и порции («×2»), способ получения, итог с доставкой
-    order(lines, mode, total) {
+    // Заказ: блюдо, размер и порции («×2»), способ получения, итог с доставкой.
+    // gift: подарок заказа { name, from, qty } или null. Уходит как «Пепси» -> «от 2000 ₽» -> «×1» (2026-12-26)
+    order(lines, mode, total, gift) {
       const dishes = {};
       for (const { key, qty } of lines) {
         const d = dish(key);
@@ -99,7 +100,9 @@ window.Stats = (function () {
         const [name, size] = d;
         dishes[name] = size ? { ...(dishes[name] || {}), [size]: `×${qty}` } : `×${qty}`;
       }
-      send({ "Заказ в WhatsApp": dishes, "Получение": mode === "delivery" ? "Доставка" : "С собой", "Сумма заказа": String(total) });
+      const params = { "Заказ в WhatsApp": dishes, "Получение": mode === "delivery" ? "Доставка" : "С собой", "Сумма заказа": String(total) };
+      if (gift) params["Подарок"] = { [gift.name]: { [`от ${gift.from} ₽`]: `×${gift.qty}` } };
+      send(params);
     },
   };
 })();

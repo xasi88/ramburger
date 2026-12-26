@@ -146,7 +146,7 @@ window.OrderView = (function () {
       if (!send) return;
       const why = problem(el);
       if (why) { e.preventDefault(); toast(why); return; }
-      window.Stats.order(cart.lines(), state.mode, total());
+      window.Stats.order(cart.lines(), state.mode, total(), window.Zakaz.giftFor(cart.summary().total));
       // Вопрос «Заказ отправлен?» встаёт чуть позже: нажатие сначала открывает WhatsApp
       setTimeout(() => asked(true), 400);
     });
